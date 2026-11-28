@@ -39,7 +39,7 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[no]">
         </div>
         <div className="head-links">
           <Link className="btn btn-ghost" href={`/admin/orders/${o.order_no}/invoice`} target="_blank">ইনভয়েস / প্যাকিং স্লিপ</Link>
-          {can(me, "customers.view") && <Link className="btn btn-ghost" href={`/admin/customers/${o.customer_id}`}>ক্রেতার প্রোফাইল</Link>}
+          {can(me, "customers.view") && o.customer_id !== null && <Link className="btn btn-ghost" href={`/admin/customers/${o.customer_id}`}>ক্রেতার প্রোফাইল</Link>}
         </div>
       </div>
 
@@ -49,10 +49,14 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[no]">
           <dl className="kv">
             <dt>নাম</dt><dd>{o.name}</dd>
             <dt>মোবাইল</dt><dd><a className="num strong-link" href={`tel:${o.phone}`}>{o.phone}</a></dd>
-            <dt>ইমেইল</dt><dd className="break">{o.email}</dd>
+            <dt>অ্যাকাউন্ট</dt><dd className="break">{o.email ?? "নেই (অ্যাকাউন্ট ছাড়া অর্ডার)"}</dd>
             <dt>ঠিকানা</dt><dd>{o.address}</dd>
             <dt>এলাকা</dt><dd>{o.zone === "dhaka" ? "ঢাকার ভেতরে" : "ঢাকার বাইরে"}</dd>
+            {o.customer_note && <><dt>ক্রেতার নোট</dt><dd className="customer-note">{o.customer_note}</dd></>}
           </dl>
+          {o.status === "new" && (
+            <p className="notice bad">ক্রেতাকে <a className="num" href={`tel:${o.phone}`}>{o.phone}</a> নম্বরে ফোন করে অর্ডার যাচাই করুন, তারপর অবস্থা “যাচাই হয়েছে” করুন।</p>
+          )}
         </section>
 
         <section className={`panel risk-panel risk-${risk.level}`} aria-labelledby="h-risk">

@@ -34,7 +34,9 @@ export async function POST(request: Request) {
     if (!checked.ok) return Response.json({ ok: false, message: checked.message }, { status: 404 });
     const subtotal = linesSubtotal(checked.lines);
     const fee = Number.isInteger(districtId) && districtId > 0 ? deliveryFee(settings, zoneFor(settings, districtId), subtotal) : 0;
-    const r = await evaluateCoupon(b?.code, { subtotal, deliveryFee: fee, customerId: me?.id ?? null });
+    // Phone (if already typed) applies the "once per customer" limit to guests too.
+    const phone = typeof b?.phone === "string" && /^01[3-9]\d{8}$/.test(b.phone) ? b.phone : null;
+    const r = await evaluateCoupon(b?.code, { subtotal, deliveryFee: fee, customerId: me?.id ?? null, phone });
     return Response.json(r.ok ? { ok: true, discount: r.discount, freeShipping: r.coupon.type === "free_shipping", message: r.message } : r);
   } catch (e) {
     return serverTrouble("coupon", e);

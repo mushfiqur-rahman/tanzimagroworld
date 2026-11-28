@@ -1,8 +1,10 @@
 // Places an order: one product (product page) or several (cart).
-// Everything that matters is checked again here, never trusted from the browser:
-// login, prices, stock, delivery zone, delivery fee and coupon.
+// No account needed: name, mobile, address and an optional note are enough;
+// the owner then calls the customer to verify. A logged-in customer's order is
+// also linked to their account. Everything that matters is checked again here,
+// never trusted from the browser: prices, stock, delivery zone, fee and coupon.
 import { clientIp, currentCustomer } from "@/lib/auth";
-import { dbConfigured } from "@/lib/db";
+import { dbConfigured, selectOne } from "@/lib/db";
 import { mailConfigured, sendOrderAlert, sendOrderConfirmation, smtpReady } from "@/lib/mailer";
 import { evaluateCoupon } from "@/lib/coupons";
 import { CouponUsedUpError, createOrder, linesSubtotal, OutOfStockError } from "@/lib/orders";
@@ -20,7 +22,11 @@ type OrderInput = {
   /** Full line for couriers and emails. */
   address: string;
   parts: AddressParts;
+  /** Customer's optional note (delivery time, landmark…). */
+  note: string | null;
 };
+
+const MAX_NOTE = 500;
 
 /** Checks the request's shape. Products, stock and zone are checked later against the database. */
 function validate(body: unknown): { ok: true; order: OrderInput } | { ok: false; message: string } {
@@ -34,7 +40,9 @@ function validate(body: unknown): { ok: true; order: OrderInput } | { ok: false;
   if (!BD_MOBILE.test(phone)) return { ok: false, message: "১১ সংখ্যার মোবাইল নম্বর দিন।" };
   const addr = parseAddress(b.address);
   if (!addr.ok) return addr;
-  return { ok: true, order: { lines: lines.lines, name, phone, address: addr.line, parts: addr.parts } };
+  const note = typeof b.note === "string" ? b.note.trim() : "";
+  if (note.length > MAX_NOTE) return { ok: false, message: "নোট ৫০০ অক্ষরের মধ্যে লিখুন।" };
+  return { ok: true, order: { lines: lines.lines, name, phone, address: addr.line, parts: addr.parts, note: note || null } };
 }
 
 // Simple spam guard: at most 5 orders per 10 minutes from one IP address.
@@ -69,19 +77,30 @@ export async function POST(request: Request) {
     return Response.json({ message: `অনলাইন অর্ডার এখনো চালু হয়নি। ${FALLBACK}` }, { status: 503 });
   }
 
-  // An account is required to order. The form logs the customer in first.
+  // No account needed. If the customer happens to be logged in, link the order to them.
   let customer;
   try {
     customer = await currentCustomer();
   } catch (e) {
     return serverTrouble("order-session", e);
   }
-  if (!customer) {
-    return Response.json({ needLogin: true, message: "অর্ডার করতে ইমেইল দিয়ে লগইন করুন।" }, { status: 401 });
-  }
 
   if (tooMany(clientIp(request))) {
     return Response.json({ message: `অল্প সময়ে অনেক অর্ডার এসেছে। একটু পরে চেষ্টা করুন, অথবা ${FALLBACK}` }, { status: 429 });
+  }
+
+  // Guest orders are easy to fake, so also limit per phone number:
+  // at most 3 orders an hour from one number.
+  try {
+    const recentByPhone = await selectOne<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM orders WHERE phone = ? AND created_at > UTC_TIMESTAMP() - INTERVAL 1 HOUR",
+      [result.order.phone],
+    );
+    if (Number(recentByPhone?.n ?? 0) >= 3) {
+      return Response.json({ message: `এই নম্বর থেকে অল্প সময়ে অনেক অর্ডার এসেছে। একটু পরে চেষ্টা করুন, অথবা ${FALLBACK}` }, { status: 429 });
+    }
+  } catch (e) {
+    return serverTrouble("order-limit", e);
   }
 
   // Prices, stock and zones come fresh from the database, never from the browser.
@@ -107,7 +126,7 @@ export async function POST(request: Request) {
   let coupon: { id: number; code: string; discount: number } | undefined;
   const rawCoupon = (body as Record<string, unknown>).coupon;
   if (typeof rawCoupon === "string" && rawCoupon.trim()) {
-    const c = await evaluateCoupon(rawCoupon, { subtotal, deliveryFee: fee, customerId: customer.id });
+    const c = await evaluateCoupon(rawCoupon, { subtotal, deliveryFee: fee, customerId: customer?.id ?? null, phone: o.phone });
     if (!c.ok) return Response.json({ message: c.message, field: "coupon" }, { status: 409 });
     coupon = { id: c.coupon.id, code: c.coupon.code, discount: c.discount };
   }
@@ -115,7 +134,8 @@ export async function POST(request: Request) {
   let saved: { orderNo: string; total: number };
   try {
     saved = await createOrder({
-      customerId: customer.id,
+      customerId: customer?.id ?? null,
+      customerNote: o.note,
       lines,
       zone,
       deliveryFee: fee,
@@ -149,11 +169,13 @@ export async function POST(request: Request) {
     name: o.name,
     phone: o.phone,
     address: o.address,
+    note: o.note,
     placedAt: new Date(),
   };
   const mails: Promise<void>[] = [];
   if (mailConfigured()) mails.push(sendOrderAlert(alert));
-  if (smtpReady()) mails.push(sendOrderConfirmation(customer.email, alert));
+  // Confirmation email only when we know an address (logged-in customer).
+  if (smtpReady() && customer) mails.push(sendOrderConfirmation(customer.email, alert));
   const results = await Promise.allSettled(mails);
   for (const r of results) {
     if (r.status === "rejected") console.error(`[order] email failed for ${saved.orderNo}:`, r.reason instanceof Error ? r.reason.message : r.reason);
@@ -161,6 +183,7 @@ export async function POST(request: Request) {
 
   return Response.json({
     orderNo: saved.orderNo,
-    message: `অর্ডার পাওয়া গেছে। অর্ডার নম্বর ${saved.orderNo}। আমরা শিগগিরই ${o.phone} নম্বরে ফোন করে নিশ্চিত করব।`,
+    phone: o.phone,
+    message: `অর্ডার পাওয়া গেছে। অর্ডার নম্বর ${saved.orderNo}। আমরা শিগগিরই ${o.phone} নম্বরে ফোন করে নিশ্চিত করব। এই নম্বর দিয়ে অর্ডারের অবস্থা দেখতে পারবেন।`,
   });
 }

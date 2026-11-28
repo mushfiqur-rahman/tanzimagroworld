@@ -8,22 +8,23 @@ import { useState } from "react";
 import { cartTotal, clearCart, removeFromCart, setCartQty, useCart, CART_MAX_QTY } from "@/lib/cart";
 import { bn, taka, type DeliveryZone } from "@/lib/site";
 import type { PublicConfig } from "@/lib/store-config";
-import { CheckoutForm } from "./checkout-form";
+import { CheckoutForm, type Placed } from "./checkout-form";
 import { ProductPhoto } from "./product-photo";
 
 const ALL_ZONES: DeliveryZone[] = ["dhaka", "outside"];
 
 export function CartView({ config }: { config: PublicConfig }) {
   const lines = useCart();
-  const [placed, setPlaced] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<Placed | null>(null);
 
   if (placed) {
     return (
       <div className="panel cart-done" role="status">
         <h2>ধন্যবাদ! অর্ডার পাওয়া গেছে</h2>
-        <p>{placed}</p>
+        <p>{placed.message}</p>
+        <p>অর্ডার নম্বর: <b className="num">{placed.orderNo}</b></p>
         <p className="cart-done-actions">
-          <Link className="btn btn-primary" href="/account">আমার অর্ডার দেখুন</Link>
+          <Link className="btn btn-primary" href={`/track?order=${encodeURIComponent(placed.orderNo)}`}>অর্ডারের অবস্থা দেখুন</Link>
           <Link className="btn btn-ghost" href="/#products">আরও কেনাকাটা করুন</Link>
         </p>
       </div>
@@ -79,7 +80,7 @@ export function CartView({ config }: { config: PublicConfig }) {
         items={lines.map((l) => ({ slug: l.slug, variant: l.variant, qty: l.qty, name: l.name, label: l.label, price: l.price }))}
         zones={zones}
         config={config}
-        onPlaced={(message) => { clearCart(); setPlaced(message); }}
+        onPlaced={(p) => { clearCart(); setPlaced(p); }}
       />
     </div>
   );

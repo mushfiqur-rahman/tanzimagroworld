@@ -5,7 +5,7 @@
 //   menu button at the far right on phones (easy to reach with the right thumb).
 //   On phones the search box drops to its own row under the logo.
 // - Row 2 (computers, solid green): "সকল ক্যাটাগরি" dropdown, main links with
-//   the current page highlighted, and "আমার অর্ডার" on the right.
+//   the current page highlighted, and "অর্ডার ট্র্যাক" on the right.
 // On phones the menu button opens a panel with two tabs: main menu / categories.
 
 import Link from "next/link";
@@ -151,7 +151,7 @@ export function SiteHeader({ categories, menu, searchItems, path }: HeaderProps 
             </ul>
           </nav>
 
-          <Link className="track-btn" href="/account" aria-current={isCurrent("/account", path) ? "page" : undefined}>আমার অর্ডার</Link>
+          <Link className="track-btn" href="/track" aria-current={isCurrent("/track", path) ? "page" : undefined}>অর্ডার ট্র্যাক</Link>
         </div>
       </div>
 
@@ -165,7 +165,7 @@ export function SiteHeader({ categories, menu, searchItems, path }: HeaderProps 
           {tab === "menu" ? (
             <nav aria-label="মোবাইল মেনু">
               <ul className="sheet-links">
-                {[...mainLinks, { href: "/account", label: "আমার অর্ডার ও অ্যাকাউন্ট" }].map((l) => (
+                {[...mainLinks, { href: "/track", label: "অর্ডার ট্র্যাক করুন" }, { href: "/account", label: "আমার অ্যাকাউন্ট" }].map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} onClick={closeAll} aria-current={isCurrent(l.href, path) ? "page" : undefined}>
                       <span>{l.label}</span><Chevron dir="right" />

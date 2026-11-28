@@ -70,7 +70,8 @@ export async function updateShipping(form: FormData): Promise<void> {
 async function notifyShipped(orderNo: string): Promise<void> {
   try {
     const o = await getOrder(orderNo);
-    if (!o || o.status !== "shipped" || !o.tracking_no || !smtpReady() || (await shippedEmailSent(orderNo))) return;
+    // Guest orders have no email address; they follow the order on the tracking page.
+    if (!o || !o.email || o.status !== "shipped" || !o.tracking_no || !smtpReady() || (await shippedEmailSent(orderNo))) return;
     await sendShippedEmail(o.email, { orderNo, name: o.name, courier: o.courier, trackingNo: o.tracking_no, total: o.total });
     await markShippedEmail(orderNo);
   } catch (e) {

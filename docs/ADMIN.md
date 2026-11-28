@@ -139,3 +139,19 @@ migration that has already been applied; add a new one.
 - **Later (deferred by the owner)**: courier integration and fraud check
   (Steadfast planned; needs its API keys), automatic database backups.
   Until then, enter the courier name and tracking number by hand on the order page.
+
+## Guest orders and tracking
+
+- **No account needed to order.** Checkout asks for name, mobile, address and an
+  optional note (`orders.customer_note`). Logged-in customers are still linked
+  (`orders.customer_id`); guest orders have `customer_id = NULL`.
+- **Steps** (`lib/orders.ts` `STATUSES`): নতুন (যাচাই বাকি) → যাচাই হয়েছে (after
+  your phone call) → প্যাক হয়েছে → কুরিয়ারে দেওয়া হয়েছে → পথে আছে → ডেলিভারি
+  হয়েছে; plus ফেরত / বাতিল. Cancelling before the courier step puts stock and
+  coupon use back.
+- **Tracking** (`/track`, `lib/tracking.ts`): order number + mobile must both
+  match. Earlier orders with the same mobile are shown only after the looked-up
+  order has been verified (so a fake order with someone else's number reveals
+  nothing). Lookups are rate-limited per IP.
+- **Spam guards:** honeypot field, 5 orders per IP per 10 minutes, 3 orders per
+  mobile per hour. Coupon "once per customer" counts by mobile or account.

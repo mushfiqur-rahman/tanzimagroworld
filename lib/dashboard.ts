@@ -53,8 +53,8 @@ export async function todoCounts() {
     `SELECT
        COALESCE(SUM(status = 'new'), 0) AS fresh,
        COALESCE(SUM(status = 'new' AND created_at < UTC_TIMESTAMP() - INTERVAL 24 HOUR), 0) AS stale,
-       COALESCE(SUM(status = 'confirmed'), 0) AS toShip,
-       COALESCE(SUM(status = 'shipped'), 0) AS shipped
+       COALESCE(SUM(status IN ('confirmed', 'packed')), 0) AS toShip,
+       COALESCE(SUM(status IN ('shipped', 'on_the_way')), 0) AS shipped
      FROM orders`,
   );
   return { fresh: Number(r?.fresh ?? 0), stale: Number(r?.stale ?? 0), toShip: Number(r?.toShip ?? 0), shipped: Number(r?.shipped ?? 0) };

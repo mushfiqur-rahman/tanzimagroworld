@@ -22,6 +22,8 @@ export type OrderAlert = {
   name: string;
   phone: string;
   address: string;
+  /** The customer's own note, if any. */
+  note?: string | null;
   placedAt: Date;
 };
 
@@ -92,6 +94,7 @@ export async function sendOrderAlert(o: OrderAlert): Promise<void> {
     ["ক্রেতার নাম", o.name],
     ["মোবাইল", o.phone],
     ["ঠিকানা", o.address],
+    ...(o.note ? [["ক্রেতার নোট", o.note] as [string, string]] : []),
   ];
 
   const text =
@@ -244,5 +247,5 @@ export function newOrderNo(now = new Date()): string {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I
   const bytes = crypto.getRandomValues(new Uint8Array(4));
   const code = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
-  return `MS-${get("year")}${get("month")}${get("day")}-${code}`;
+  return `TA-${get("year")}${get("month")}${get("day")}-${code}`;
 }

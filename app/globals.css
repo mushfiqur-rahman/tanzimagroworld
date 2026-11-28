@@ -3756,3 +3756,157 @@ html.a11y-bold body :is(p, li, a, span, label, input, select, textarea, small, t
     grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
   }
 }
+
+/* ---------- New order steps ---------- */
+.pill.st-packed {
+  background: #efe7fb;
+  color: #5b3a99;
+}
+.pill.st-on_the_way {
+  background: #dff3f5;
+  color: #11646d;
+}
+.customer-note {
+  white-space: pre-line;
+  background: var(--honey-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.placed {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.placed p {
+  margin: 0;
+}
+
+/* ---------- Order tracking ---------- */
+.track-layout {
+  display: grid;
+  gap: 20px;
+  padding-bottom: 40px;
+  align-items: start;
+}
+.track-form {
+  display: grid;
+  gap: 12px;
+}
+.track-mine ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.track-result {
+  display: grid;
+  gap: 12px;
+}
+.track-prev-h {
+  font-size: 1.1rem;
+  margin: 10px 0 4px;
+}
+.track-order > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  list-style: none;
+}
+.track-order > summary::-webkit-details-marker {
+  display: none;
+}
+.track-steps {
+  list-style: none;
+  margin: 14px 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.track-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding-bottom: 16px;
+}
+/* The line joining the dots */
+.track-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 30px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.track-step.is-done:not(:last-child)::before {
+  background: var(--green);
+}
+.track-step .dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  color: var(--muted);
+}
+.track-step.is-done .dot {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.track-step.is-current .dot {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 0 4px var(--leaf-100);
+}
+.track-step.is-ended .dot {
+  background: #f8e3e1;
+  border-color: #9b2a20;
+  color: #9b2a20;
+}
+.track-step .txt {
+  display: grid;
+  gap: 2px;
+  padding-top: 5px;
+}
+.track-step.is-todo .txt b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.track-step .txt small {
+  color: var(--muted);
+}
+.track-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.track-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.track-items .grand {
+  font-weight: 700;
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+}
+@media (min-width: 1000px) {
+  .track-layout {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  }
+}

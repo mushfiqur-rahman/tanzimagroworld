@@ -6,17 +6,44 @@ import type { Orderable } from "./catalog";
 import type { AddressParts } from "./geo";
 import type { DeliveryZone } from "./site";
 
-export const STATUSES = ["new", "confirmed", "shipped", "delivered", "returned", "cancelled"] as const;
+/**
+ * Order steps, in the order they happen. "confirmed" = verified by phone call,
+ * "shipped" = handed to the courier. Returned / cancelled end an order early.
+ */
+export const STATUSES = ["new", "confirmed", "packed", "shipped", "on_the_way", "delivered", "returned", "cancelled"] as const;
 export type OrderStatus = (typeof STATUSES)[number];
 
+/** Admin wording. */
 export const statusLabel: Record<OrderStatus, string> = {
-  new: "নতুন",
-  confirmed: "নিশ্চিত",
-  shipped: "পাঠানো হয়েছে",
+  new: "নতুন (যাচাই বাকি)",
+  confirmed: "যাচাই হয়েছে",
+  packed: "প্যাক হয়েছে",
+  shipped: "কুরিয়ারে দেওয়া হয়েছে",
+  on_the_way: "পথে আছে",
   delivered: "ডেলিভারি হয়েছে",
   returned: "ফেরত এসেছে",
   cancelled: "বাতিল",
 };
+
+/** Customer wording on the tracking timeline. */
+export const customerStatusLabel: Record<OrderStatus, string> = {
+  new: "অর্ডার পাওয়া গেছে",
+  confirmed: "ফোনে যাচাই হয়েছে",
+  packed: "প্যাক করা হয়েছে",
+  shipped: "কুরিয়ারে দেওয়া হয়েছে",
+  on_the_way: "পথে আছে",
+  delivered: "ডেলিভারি হয়েছে",
+  returned: "ফেরত এসেছে",
+  cancelled: "বাতিল হয়েছে",
+};
+
+/** The normal path, for drawing the tracking timeline. */
+export const TRACK_STEPS = ["new", "confirmed", "packed", "shipped", "on_the_way", "delivered"] as const satisfies readonly OrderStatus[];
+
+/** Not yet handed to the courier: cancelling these puts stock and coupon use back. */
+export const PRE_SHIP: readonly OrderStatus[] = ["new", "confirmed", "packed"];
+/** Still in progress (for risk and dashboard counts). */
+export const OPEN_STATUSES: readonly OrderStatus[] = ["new", "confirmed", "packed", "shipped", "on_the_way"];
 
 /** One product line of an order. */
 export type OrderLine = {
@@ -27,7 +54,10 @@ export type OrderLine = {
 };
 
 export type NewOrder = {
-  customerId: number;
+  /** Logged-in customer, or null for a guest order (no account needed). */
+  customerId: number | null;
+  /** The customer's own note, e.g. delivery time (optional). */
+  customerNote?: string | null;
   /** One or more lines (a cart), each product + size at most once. */
   lines: OrderLine[];
   zone: DeliveryZone;
@@ -93,10 +123,10 @@ export async function createOrder(o: NewOrder): Promise<{ orderNo: string; subto
 
         const [res] = await conn.query<import("mysql2").ResultSetHeader>(
           `INSERT INTO orders (order_no, customer_id, name, phone, address, division_id, district_id, upazila_id, local_id, address_line,
-                               zone, subtotal, delivery_fee, coupon_code, discount, total, cost_total)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                               zone, subtotal, delivery_fee, coupon_code, discount, total, cost_total, customer_note)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [orderNo, o.customerId, o.name, o.phone, o.address, o.parts.divisionId, o.parts.districtId, o.parts.upazilaId, o.parts.localId,
-           o.parts.line, o.zone, subtotal, o.deliveryFee, o.coupon?.code ?? null, discount, total, costTotal],
+           o.parts.line, o.zone, subtotal, o.deliveryFee, o.coupon?.code ?? null, discount, total, costTotal, o.customerNote || null],
         );
         for (const { product, variantIndex, v, qty } of items) {
           await conn.query(
@@ -106,7 +136,10 @@ export async function createOrder(o: NewOrder): Promise<{ orderNo: string; subto
           );
         }
         await conn.query("INSERT INTO order_events (order_id, status, note) VALUES (?, 'new', 'ওয়েবসাইট থেকে অর্ডার')", [res.insertId]);
-        await conn.query("UPDATE customers SET name = ?, phone = ?, address = ?, address_parts = ? WHERE id = ?", [o.name, o.phone, o.address, JSON.stringify(o.parts), o.customerId]);
+        // Logged-in customers: remember the contact details for next time.
+        if (o.customerId !== null) {
+          await conn.query("UPDATE customers SET name = ?, phone = ?, address = ?, address_parts = ? WHERE id = ?", [o.name, o.phone, o.address, JSON.stringify(o.parts), o.customerId]);
+        }
       });
       return { orderNo, subtotal, total };
     } catch (e) {
@@ -138,7 +171,7 @@ export async function phoneRisk(phone: string, excludeOrderId?: number): Promise
        COALESCE(SUM(status = 'delivered'), 0) AS delivered,
        COALESCE(SUM(status = 'returned'), 0) AS returned,
        COALESCE(SUM(status = 'cancelled'), 0) AS cancelled,
-       COALESCE(SUM(status IN ('new','confirmed','shipped')), 0) AS open
+       COALESCE(SUM(status IN ('new','confirmed','packed','shipped','on_the_way')), 0) AS open
      FROM orders WHERE phone = ? AND id <> ?`,
     [phone, excludeOrderId ?? 0],
   );
@@ -166,7 +199,8 @@ export const paymentStatusLabel: Record<PaymentStatus, string> = { unpaid: "ব�
 export type OrderRow = {
   id: number;
   order_no: string;
-  customer_id: number;
+  /** null = guest order (no account). */
+  customer_id: number | null;
   status: OrderStatus;
   name: string;
   phone: string;
@@ -180,6 +214,8 @@ export type OrderRow = {
   total: number;
   cost_total: number | null;
   note: string | null;
+  /** What the customer wrote when ordering. */
+  customer_note: string | null;
   payment_method: PaymentMethod;
   payment_status: PaymentStatus;
   paid_amount: number | null;
@@ -190,17 +226,18 @@ export type OrderRow = {
   created_at: Date;
   shipped_at: Date | null;
   delivered_at: Date | null;
-  email: string;
+  /** Account email; null for guest orders. */
+  email: string | null;
   items: string;
 };
 
 const ORDER_SELECT = `
   SELECT o.id, o.order_no, o.customer_id, o.status, o.name, o.phone, o.address, o.district_id, o.zone, o.subtotal, o.delivery_fee,
-         o.coupon_code, o.discount, o.total, o.cost_total, o.note, o.payment_method, o.payment_status, o.paid_amount, o.refund_amount, o.payment_ref,
+         o.coupon_code, o.discount, o.total, o.cost_total, o.note, o.customer_note, o.payment_method, o.payment_status, o.paid_amount, o.refund_amount, o.payment_ref,
          o.courier, o.tracking_no, o.created_at, o.shipped_at, o.delivered_at, c.email,
          (SELECT GROUP_CONCAT(CONCAT(i.product_name, ' · ', i.variant_label, ' × ', i.qty) SEPARATOR '\\n')
             FROM order_items i WHERE i.order_id = o.id) AS items
-  FROM orders o JOIN customers c ON c.id = o.customer_id`;
+  FROM orders o LEFT JOIN customers c ON c.id = o.customer_id`;
 
 /** Filters shared by the order list, CSV export and bulk actions. */
 export type OrderFilter = {
@@ -237,7 +274,7 @@ export async function listOrders(f: OrderFilter = {}, page = 1, pageSize = PAGE_
   const w = whereFor(f);
   const [rows, count] = await Promise.all([
     select<OrderRow>(`${ORDER_SELECT}${w.sql} ORDER BY o.id DESC LIMIT ? OFFSET ?`, [...w.params, pageSize, (Math.max(page, 1) - 1) * pageSize]),
-    selectOne<{ n: number }>(`SELECT COUNT(*) AS n FROM orders o JOIN customers c ON c.id = o.customer_id${w.sql}`, w.params),
+    selectOne<{ n: number }>(`SELECT COUNT(*) AS n FROM orders o LEFT JOIN customers c ON c.id = o.customer_id${w.sql}`, w.params),
   ]);
   return { rows, total: Number(count?.n ?? 0) };
 }
@@ -297,6 +334,7 @@ export async function statusCounts(): Promise<Record<string, number>> {
 
 const STAMP: Partial<Record<OrderStatus, string>> = {
   shipped: "shipped_at",
+  on_the_way: "shipped_at", // if the "handed to courier" step was skipped
   delivered: "delivered_at",
   returned: "returned_at",
   cancelled: "cancelled_at",
@@ -312,7 +350,7 @@ export async function setStatus(orderNo: string, status: OrderStatus, note: stri
   if (order.status === status) return true;
   const stamp = STAMP[status];
   const markPaid = status === "delivered";
-  const restock = status === "cancelled" && (order.status === "new" || order.status === "confirmed");
+  const restock = status === "cancelled" && PRE_SHIP.includes(order.status);
   await transaction(async (conn) => {
     if (restock) {
       // Give the coupon use back too.

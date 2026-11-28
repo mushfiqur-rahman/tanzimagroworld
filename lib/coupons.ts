@@ -37,9 +37,13 @@ export type CouponResult =
 
 /**
  * Checks a code against the order and returns the discount in taka.
- * `customerId` (when known) enforces the per-customer limit.
+ * The per-customer limit counts earlier orders by the same phone number (works
+ * for guest orders) or the same account, whichever is known.
  */
-export async function evaluateCoupon(rawCode: unknown, o: { subtotal: number; deliveryFee: number; customerId: number | null }): Promise<CouponResult> {
+export async function evaluateCoupon(
+  rawCode: unknown,
+  o: { subtotal: number; deliveryFee: number; customerId: number | null; phone?: string | null },
+): Promise<CouponResult> {
   const code = normalizeCode(rawCode);
   if (!code) return { ok: false, message: "কুপন কোডটি সঠিক নয়।" };
   const c = await selectOne<Coupon & { started: number; ended: number }>(
@@ -52,10 +56,10 @@ export async function evaluateCoupon(rawCode: unknown, o: { subtotal: number; de
   if (Number(c.ended)) return { ok: false, message: "এই কুপনের মেয়াদ শেষ।" };
   if (c.usage_limit !== null && c.used_count >= c.usage_limit) return { ok: false, message: "এই কুপন আর ব্যবহার করা যাবে না।" };
   if (o.subtotal < c.min_subtotal) return { ok: false, message: `এই কুপনের জন্য কমপক্ষে ৳${c.min_subtotal} কেনাকাটা করতে হবে।` };
-  if (o.customerId !== null) {
+  if (o.customerId !== null || o.phone) {
     const used = await selectOne<{ n: number }>(
-      "SELECT COUNT(*) AS n FROM orders WHERE customer_id = ? AND coupon_code = ? AND status <> 'cancelled'",
-      [o.customerId, code],
+      "SELECT COUNT(*) AS n FROM orders WHERE (customer_id = ? OR phone = ?) AND coupon_code = ? AND status <> 'cancelled'",
+      [o.customerId ?? 0, o.phone ?? "", code],
     );
     if (Number(used?.n ?? 0) >= c.per_customer) return { ok: false, message: "আপনি এই কুপন আগেই ব্যবহার করেছেন।" };
   }
