@@ -75,7 +75,7 @@ export function verifyCode(secret: string, code: string, lastStep: number | null
 }
 
 /** otpauth:// link; opening it on the phone adds the account to the app. */
-export function otpauthUri(secret: string, account: string, issuer = "Musufi"): string {
+export function otpauthUri(secret: string, account: string, issuer = "Tanzim Agro World"): string {
   return `otpauth://totp/${encodeURIComponent(`${issuer}:${account}`)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&digits=${DIGITS}&period=${STEP_SECONDS}`;
 }
 

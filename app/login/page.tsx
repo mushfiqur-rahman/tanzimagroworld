@@ -4,7 +4,7 @@ import { LoginForm } from "@/components/login-form";
 export const metadata: Metadata = {
   title: "লগইন",
   description:
-    "ইমেইল আর পাসওয়ার্ড দিয়ে তানজীম এ্রগ্রো ওয়ার্ল্ড অ্যাকাউন্টে লগইন করুন।",
+    "ইমেইল আর পাসওয়ার্ড দিয়ে তানজিম এগ্রো ওয়ার্ল্ড অ্যাকাউন্টে লগইন করুন।",
   robots: { index: false },
 };
 

@@ -44,7 +44,7 @@ export function toSearchItem(p: Product, categoryLabel: string, full = true): Se
 export function searchItems<T extends Pick<SearchItem, "text" | "key">>(items: readonly T[], query: string, limit = 50): T[] {
   const words = normalize(query).split(" ").filter(Boolean);
   if (!words.length) return [];
-  // Everything that matches anywhere (so "মাছ" lists every fish via its
+  // Everything that matches anywhere (so a category word lists every product in it via its
   // category), ranked so name matches come first ("মধু" → the honeys on top).
   const scored: { item: T; score: number }[] = [];
   for (const item of items) {

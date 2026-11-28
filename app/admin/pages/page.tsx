@@ -14,7 +14,7 @@ const STARTERS = [
   {
     slug: "about",
     title: "আমাদের সম্পর্কে",
-    body: "## তানজীম এ্রগ্রো ওয়ার্ল্ড কারা\n\n[আপনার গল্প লিখুন: কবে, কেন শুরু করলেন, কে চালান।]\n\n## পণ্য কীভাবে বাছাই করি\n\n- উৎস নিজে দেখে আনি\n- মান পরীক্ষা করি\n- যত্নে প্যাক করি",
+    body: "## তানজিম এগ্রো ওয়ার্ল্ড কারা\n\n[আপনার গল্প লিখুন: কবে, কেন শুরু করলেন, কে চালান।]\n\n## পণ্য কীভাবে বাছাই করি\n\n- উৎস নিজে দেখে আনি\n- মান পরীক্ষা করি\n- যত্নে প্যাক করি",
   },
   {
     slug: "return-policy",
@@ -95,7 +95,7 @@ async function Pages({
               name="link"
               defaultValue={ann.link}
               maxLength={200}
-              placeholder="/category/fish"
+              placeholder="/category/honey"
             />
           </label>
           <label className="mini-field check">

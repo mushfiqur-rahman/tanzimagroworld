@@ -6,8 +6,19 @@ export const site = {
   tagline: "আস্থা আর নির্ভরতা",
   slogan: "নিরাপদ খাদ্য, সুস্থতার নিশ্চয়তা",
   url: "https://tanzimagroworld.com",
+  /** Bangla brand name, used in running text. */
+  nameBn: "তানজিম এগ্রো ওয়ার্ল্ড",
+  /** What we sell, in one line: page title and social previews. */
+  headline: "খাঁটি মধু, হিমসাগর আম, ঘানির সরিষার তেল ও চুইঝাল",
+  /**
+   * Meta description (about 150-160 characters), answer-first for search
+   * engines and AI answers: who we are, what we sell, where it comes from,
+   * and how to get it (nationwide cash on delivery).
+   */
   description:
-    "Tanzim Agro World একটি অনলাইন শপ: ভেটকি, পার্সে ও বাগদা-গলদা চিংড়িসহ লোনা পানির মাছ, খুলনার চুইঝাল, চাকের মধু, ঘানির সরিষার তেল আর ঘরে তৈরি আচার ও গুড়। প্রতিটি পণ্যের উৎস लेखা, सारा बांलादेशे क्याश अन डेलिभारी।",
+    "তানজিম এগ্রো ওয়ার্ল্ড: সুন্দরবনের খাঁটি মধু, সাতক্ষীরার কেমিক্যালমুক্ত হিমসাগর আম, ঘানি ভাঙা সরিষার তেল ও তাজা চুইঝাল। সারা দেশে ক্যাশ অন ডেলিভারি।",
+  /** Official Facebook page (footer link and structured-data "sameAs"). */
+  facebook: "https://www.facebook.com/profile.php?id=61579066244450",
   phone: "01757876606", // TODO: real number
   whatsapp: "8801757876606", // TODO: real WhatsApp number, country code, no +
   district: "সাতক্ষীরা", // TODO

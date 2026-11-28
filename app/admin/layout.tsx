@@ -10,7 +10,7 @@ import { AdminNavLink } from "@/components/admin/nav-link";
 export const metadata: Metadata = {
   title: {
     default: "অ্যাডমিন",
-    template: "%s | তানজীম এ্রগ্রো ওয়ার্ল্ড অ্যাডমিন",
+    template: "%s | তানজিম এগ্রো ওয়ার্ল্ড অ্যাডমিন",
   },
   robots: { index: false, follow: false },
 };

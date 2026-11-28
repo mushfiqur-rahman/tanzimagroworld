@@ -125,7 +125,7 @@ export function CheckoutForm({ items, zones, config, disabled = false, onPlaced,
     if (first) document.getElementById(`${id}-${first}`)?.focus();
     if (first) return false;
     if (!zoneAllowed) {
-      setStatus({ kind: "bad", text: "এই ঠিকানায় সব পণ্য পাঠানো যায় না (মাছ শুধু ঢাকার ভেতরে)। ঢাকার ঠিকানা দিন বা সেই পণ্য সরিয়ে দিন।" });
+      setStatus({ kind: "bad", text: "এই ঠিকানায় সব পণ্য পাঠানো যায় না। ঢাকার ঠিকানা দিন বা সেই পণ্য সরিয়ে দিন।" });
       return false;
     }
     return true;

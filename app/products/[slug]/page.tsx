@@ -31,7 +31,10 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   return {
     // Admin-set SEO fields win; otherwise build them from the product.
     title: p.metaTitle || p.name,
-    description: p.metaDescription || `${p.summary} দাম ${taka(from)} থেকে। সারা দেশে ক্যাশ অন ডেলিভারি।`,
+    // Summary + starting price; the delivery line is added only if the summary doesn't already say it.
+    description:
+      p.metaDescription ||
+      `${p.summary} দাম ${taka(from)} থেকে।${p.summary.includes("ক্যাশ অন ডেলিভারি") ? "" : " সারা দেশে ক্যাশ অন ডেলিভারি।"}`,
     alternates: { canonical: `/products/${p.slug}` },
     openGraph: { type: "website", title: p.name, description: p.summary, url: `/products/${p.slug}` },
   };
@@ -189,7 +192,7 @@ async function ProductView({ params }: { params: PageProps<"/products/[slug]">["
                   <article key={r.id} className="review-item">
                     <p><b aria-label={`${r.rating}/5`}>{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</b> · {r.display_name} · <small>{dhakaDateTime(r.created_at)}</small> · <span className="pill">যাচাই করা ক্রেতা</span></p>
                     <p>{r.body}</p>
-                    {r.reply && <p className="review-reply"><b>মুসুফি:</b> {r.reply}</p>}
+                    {r.reply && <p className="review-reply"><b>{site.nameBn}:</b> {r.reply}</p>}
                   </article>
                 ))}
               </div>

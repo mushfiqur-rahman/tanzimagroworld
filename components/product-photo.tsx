@@ -158,4 +158,19 @@ const shapes: Record<Art, React.ReactNode> = {
       <path d="M150 64c10-12 22-14 30-10-6 10-18 14-30 10Z" fill={C.green} />
     </>
   ),
+  mango: (
+    <>
+      {/* Back mango */}
+      <path d="M118 58c30-6 52 18 48 52-4 32-30 50-54 42-20-7-26-30-18-56 5-18 10-34 24-38Z" fill="#8DB23A" />
+      <path d="M150 74c10 10 14 24 10 38" stroke={C.hi} strokeWidth="5" strokeLinecap="round" opacity=".25" fill="none" />
+      {/* Front mango */}
+      <path d="M70 74c32-10 58 12 58 48 0 32-24 52-50 48-24-4-36-26-32-52 3-22 8-38 24-44Z" fill={C.amberLight} />
+      <path d="M70 74c32-10 58 12 58 48 0 8-2 16-5 22-6-30-26-52-57-60 1-4 2-7 4-10Z" fill="#E3A23A" opacity=".55" />
+      <path d="M58 98c-4 12-4 26 2 36" stroke={C.hi} strokeWidth="6" strokeLinecap="round" opacity=".35" fill="none" />
+      {/* Stalk and leaf */}
+      <path d="M86 72c2-10 6-18 12-22" stroke={C.brown} strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M98 50c14-14 34-16 46-10-10 14-30 18-46 10Z" fill={C.green} />
+      <path d="M100 50c12-4 26-6 40-8" stroke={C.greenDark} strokeWidth="2" opacity=".5" fill="none" />
+    </>
+  ),
 };

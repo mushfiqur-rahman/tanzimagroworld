@@ -142,7 +142,7 @@ async function Invoice({
           </tfoot>
         </table>
         <p className="inv-thanks">
-          তানজীম এ্রগ্রো ওয়ার্ল্ড থেকে কেনার জন্য ধন্যবাদ। পণ্যে সমস্যা থাকলে ২৪
+          তানজিম এগ্রো ওয়ার্ল্ড থেকে কেনার জন্য ধন্যবাদ। পণ্যে সমস্যা থাকলে ২৪
           ঘণ্টার মধ্যে <span className="num">{phoneDisplay}</span> নম্বরে জানান।
         </p>
       </article>

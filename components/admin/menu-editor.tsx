@@ -55,7 +55,7 @@ export function MenuEditor({ initial, options }: { initial: MenuItem[]; options:
     } else if (addKind === "link") {
       const href = addRef.trim();
       if (!addLabel.trim()) return setAddErr("লিংকের নাম লিখুন।");
-      if (!/^\/(?!\/)/.test(href) && !/^https:\/\//.test(href)) return setAddErr("লিংক / দিয়ে (যেমন /category/fish) বা https:// দিয়ে শুরু করুন।");
+      if (!/^\/(?!\/)/.test(href) && !/^https:\/\//.test(href)) return setAddErr("লিংক / দিয়ে (যেমন /category/honey) বা https:// দিয়ে শুরু করুন।");
       setItems((xs) => [...xs, { kind: "link", ref: href, label: addLabel.trim() }]);
     } else {
       if (!addRef) return setAddErr("তালিকা থেকে একটি বেছে নিন।");

@@ -160,7 +160,7 @@ export async function sendLoginCode(to: string, code: string): Promise<void> {
     subject: `Use code ${code} to log in to tanzimagroworld`,
     text:
       `Your tanzimagroworld login code is ${code}\n\n` +
-      `আপনার তানজীম এ্রগ্রো ওয়ার্ল্ড লগইন কোড: ${code}\nকোডটি ১০ মিনিট পর্যন্ত কাজ করবে। আপনি কোড না চাইলে এই ইমেইল উপেক্ষা করুন। কাউকে এই কোড বলবেন না।`,
+      `আপনার তানজিম এগ্রো ওয়ার্ল্ড লগইন কোড: ${code}\nকোডটি ১০ মিনিট পর্যন্ত কাজ করবে। আপনি কোড না চাইলে এই ইমেইল উপেক্ষা করুন। কাউকে এই কোড বলবেন না।`,
     html: shell(
       `Your tanzimagroworld login code is ${code}`,
       `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;border-collapse:separate"><tr>${digits}</tr></table>

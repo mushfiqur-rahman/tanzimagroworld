@@ -57,7 +57,7 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[no]">
 
         <section className={`panel risk-panel risk-${risk.level}`} aria-labelledby="h-risk">
           <h2 id="h-risk">ঝুঁকি: <span className={`pill risk-${risk.level}`}>{risk.label}</span></h2>
-          <p>এই নম্বরের আগের অর্ডার (মুসুফিতে):</p>
+          <p>এই নম্বরের আগের অর্ডার (এই দোকানে):</p>
           <ul className="risk-stats num">
             <li><b>{bn(risk.delivered)}</b> পেয়েছেন</li>
             <li><b>{bn(risk.returned)}</b> ফেরত দিয়েছেন</li>

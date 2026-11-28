@@ -51,6 +51,7 @@ const ART_LABEL: Record<string, string> = {
   "": "কোনোটি না",
   bottle: "বোতল",
   jar: "বয়াম",
+  mango: "আম",
   ghee: "ঘি",
   pickle: "আচার",
   gur: "গুড়",

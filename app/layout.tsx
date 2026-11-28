@@ -39,7 +39,7 @@ const bangla = Noto_Serif_Bengali({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | লোনা পানির মাছ, চুইঝাল ও খাঁটি ঘরের খাবার`,
+    default: `${site.name} | ${site.headline}`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -50,9 +50,10 @@ export const metadata: Metadata = {
     locale: "bn_BD",
     siteName: site.name,
     url: site.url,
-    title: `${site.name} | লোনা পানির মাছ, চুইঝাল ও খাঁটি ঘরের খাবার`,
+    title: `${site.name} | ${site.headline}`,
     description: site.description,
   },
+  twitter: { card: "summary", title: `${site.name} | ${site.headline}`, description: site.description },
   formatDetection: { telephone: false },
 };
 
@@ -67,11 +68,17 @@ function storeJsonLd(phone: string, payments: string[]) {
     "@type": "Store",
     "@id": `${site.url}/#store`,
     name: site.name,
-    alternateName: site.nameLatin,
+    alternateName: site.nameBn,
     url: site.url,
     description: site.description,
+    slogan: site.slogan,
     telephone: `+88${phone}`,
+    // Location and official profile help search engines and AI assistants
+    // recognise the business as one entity.
+    address: { "@type": "PostalAddress", streetAddress: site.address, addressLocality: site.district, addressCountry: "BD" },
+    sameAs: [site.facebook],
     areaServed: { "@type": "Country", name: "Bangladesh" },
+    knowsAbout: ["সুন্দরবনের মধু", "হিমসাগর আম", "সরিষার তেল", "চুইঝাল"],
     paymentAccepted: payments.join(", "),
     currenciesAccepted: "BDT",
   };
