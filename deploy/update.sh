@@ -44,7 +44,9 @@ main() {
     chmod 600 .env
 
     before=$(git rev-parse HEAD)
-    git fetch --quiet
+    # A branch that was deleted on GitHub gets no new code, and this must not look like success.
+    git fetch --quiet --prune
+    git rev-parse --verify --quiet '@{upstream}' >/dev/null || stop "the branch this shop follows is gone from GitHub. To follow master: git branch --set-upstream-to=origin/master"
     if [ "${1:-}" = --if-new ] && [ "$before" = "$(git rev-parse '@{upstream}')" ]; then exit 0; fi
 
     if [ -f vendor/autoload.php ]; then

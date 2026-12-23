@@ -14,6 +14,13 @@ return [
     */
     'trusted_proxies' => env('SHOP_TRUSTED_PROXIES'),
 
+    /*
+    | What AI companies may do with the texts of the shop, in /robots.txt: show them in
+    | search results, use them to answer a question, and train a model on them.
+    | See contentsignals.org.
+    */
+    'content_signal' => 'search=yes, ai-input=yes, ai-train=no',
+
     // Days to keep the activity log.
     'activity_days' => (int) env('SHOP_ACTIVITY_DAYS', 365),
 

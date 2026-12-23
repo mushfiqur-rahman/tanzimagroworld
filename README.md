@@ -227,6 +227,20 @@ Titles, descriptions, product data, the sitemap (`/sitemap.xml`), `/robots.txt` 
 2. Add real photos to every product. Google does not list products without one.
 3. Write the questions customers really ask, with short answers, in each product's questions section.
 
+### Assistants that shop for people
+
+AI assistants can use the shop as well as read it. All of it follows the catalogue and the settings by itself:
+
+| Address | What it is |
+| --- | --- |
+| `/mcp` | Tools to search products and read prices, stock and delivery charges. They read only, and need no sign-in. |
+| `/.well-known/mcp/server-card.json` | Tells assistants where `/mcp` is. |
+| Any public page, asked for with `Accept: text/markdown` | The page as short text instead of HTML. |
+
+An assistant inside the browser also gets these tools on every page (WebMCP), and one that fills the cart. The customer always places the order. To add a tool, write a class in `app/Mcp/Tools` and add it to `App\Mcp\ShopServer`.
+
+`/robots.txt` says that AI companies may show and quote the shop, but not train on it. Change `content_signal` in `config/shop.php` if you want something else.
+
 ## Before opening to customers
 
 - In **Admin > Settings**, check the phone, address and delivery charges, and add your DBID.

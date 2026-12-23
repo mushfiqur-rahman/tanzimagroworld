@@ -30,6 +30,7 @@ Laravel 13, Blade, Tailwind CSS 4, small plain JavaScript modules, MariaDB/MySQL
 ## Search engines and AI assistants
 
 - Structured data comes from `App\Services\StructuredData`. Only claim what the page also shows. `SearchEngineTest` checks it.
+- Anyone can call the tools in `app/Mcp` without signing in. They only read what every visitor sees: never orders, customers, costs or exact stock. `AgentTest` checks it.
 - Every indexed page has one `h1`, its own title and its own description.
 
 ## Search

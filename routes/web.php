@@ -20,12 +20,16 @@ use Illuminate\Support\Facades\Route;
 
 // The storefront. No login needed. See account.php and admin.php for the rest.
 
-Route::get('/', HomeController::class)->name('home');
+// Pages that AI assistants can also read as Markdown.
+Route::middleware('markdown')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
+    Route::get('/category/{category}', [CatalogController::class, 'category'])->name('category');
+    Route::get('/products/{product}', ProductController::class)->name('products.show');
+    Route::get('/faq', FaqController::class)->name('faq');
+    Route::get('/page/{page}', PageController::class)->name('page');
+});
 Route::get('/just-for-you', JustForYouController::class)->name('just-for-you');
-
-Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
-Route::get('/category/{category}', [CatalogController::class, 'category'])->name('category');
-Route::get('/products/{product}', ProductController::class)->name('products.show');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart');
 Route::get('/cart/drawer', [CartController::class, 'drawer'])->name('cart.drawer');
@@ -49,8 +53,6 @@ Route::post('/track', [TrackingController::class, 'show'])->middleware('throttle
 Route::get('/areas/{district}', UpazilaController::class)->whereNumber('district')->name('upazilas');
 Route::post('/cookie-choice', CookieChoiceController::class)->middleware('throttle:quote')->name('cookie-choice');
 Route::post('/language/{locale}', LocaleController::class)->name('locale');
-Route::get('/faq', FaqController::class)->name('faq');
-Route::get('/page/{page}', PageController::class)->name('page');
 
 // Sign in without a password. The password form and registration come from Fortify.
 Route::middleware('guest')->group(function () {

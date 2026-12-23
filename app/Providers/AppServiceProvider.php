@@ -66,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('pay', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         // Servers of payment companies. Each call makes us ask the company once, so there is a limit all the same.
         RateLimiter::for('pay-notify', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
+        // AI companies ask for many people from a few addresses.
+        RateLimiter::for('agents', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
         RateLimiter::for('forms', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
     }
 }

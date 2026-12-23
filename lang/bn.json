@@ -402,5 +402,12 @@
     "bKash: takes online payments. It gets your order number and the amount. We never see your PIN.": "বিকাশ: অনলাইন পেমেন্ট নেয়। তারা আপনার অর্ডার নম্বর ও টাকার পরিমাণ পায়। আপনার পিন আমরা কখনো দেখি না।",
     "Pay with bKash": "বিকাশ দিয়ে পেমেন্ট করুন",
     "Other": "অন্যান্য",
-    "Send the total to :number, then write the transaction ID below.": "মোট টাকা :number-এ পাঠান, তারপর নিচে ট্রানজেকশন আইডি লিখুন।"
+    "Send the total to :number, then write the transaction ID below.": "মোট টাকা :number-এ পাঠান, তারপর নিচে ট্রানজেকশন আইডি লিখুন।",
+    "For AI assistants": "এআই সহকারীদের জন্য",
+    "Shop tools (MCP)": "দোকানের টুল (MCP)",
+    "Search products and read prices, stock and delivery charges.": "পণ্য খুঁজুন এবং দাম, স্টক ও ডেলিভারি চার্জ জানুন।",
+    "Every product, category and help page is also sent as Markdown to a request with \"Accept: text/markdown\".": "\"Accept: text/markdown\" দিয়ে চাইলে প্রতিটি পণ্য, ক্যাটাগরি ও সাহায্য পাতা Markdown হিসেবেও পাঠানো হয়।",
+    "Order here": "এখানে অর্ডার করুন",
+    "No products found": "কোনো পণ্য পাওয়া যায়নি",
+    "In stock": "স্টকে আছে"
 }
