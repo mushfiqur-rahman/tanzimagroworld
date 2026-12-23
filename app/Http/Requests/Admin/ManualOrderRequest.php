@@ -16,6 +16,12 @@ class ManualOrderRequest extends FormRequest
 
     public const SOURCES = ['phone' => 'Phone call', 'facebook' => 'Facebook', 'whatsapp' => 'WhatsApp', 'shop' => 'In person'];
 
+    /** @return list<PaymentMethod> Not PayStation: only the customer's own browser can open that payment. */
+    public static function methods(): array
+    {
+        return [PaymentMethod::Cod, PaymentMethod::Bkash, PaymentMethod::Nagad];
+    }
+
     /** @return array<string, array<int, mixed>> */
     public function rules(): array
     {
@@ -25,7 +31,7 @@ class ManualOrderRequest extends FormRequest
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.variant_id' => ['required', 'integer', 'distinct', 'exists:product_variants,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:'.ProductVariant::MAX_QTY],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(self::methods())],
             'payment_ref' => ['nullable', 'string', 'max:60'],
             'coupon' => ['nullable', 'string', 'max:30'],
             'admin_note' => ['nullable', 'string', 'max:1000'],

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\PlaceOrder;
-use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ManualOrderRequest;
 use App\Models\ActivityLog;
@@ -21,7 +20,7 @@ class ManualOrderController extends Controller
             'geo' => $geo,
             'products' => Product::query()->visible()->with('activeVariants')->orderBy('sort')->get(),
             'sources' => ManualOrderRequest::SOURCES,
-            'methods' => PaymentMethod::cases(),
+            'methods' => ManualOrderRequest::methods(),
         ]);
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductVariant;
+use App\Services\AdTracking;
 use App\Services\Cart;
 use App\Services\ShopSettings;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +27,7 @@ class CartController extends Controller
         return $this->state();
     }
 
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request, AdTracking $ads): JsonResponse|RedirectResponse
     {
         $data = $request->validate([
             'variant_id' => ['required', 'integer'],
@@ -37,13 +38,14 @@ class CartController extends Controller
         abort_unless($variant?->is_active && $variant->product->isVisible(), 404);
 
         $added = $this->cart->add($variant, (int) ($data['qty'] ?? 1));
+        $ad = $added ? $ads->report($request, 'AddToCart', $variant, (int) ($data['qty'] ?? 1)) : null;
         if ($request->boolean('buy_now') && ! $this->cart->isEmpty()) {
             return redirect()->route('checkout');
         }
         $message = $added ? __('Added to cart') : __('No more of this size is in stock.');
 
         return $request->expectsJson()
-            ? $this->state($message, $added ? 200 : 422)
+            ? $this->state($message, $added ? 200 : 422, $ad)
             : back()->with($added ? 'success' : 'error', $message);
     }
 
@@ -62,13 +64,14 @@ class CartController extends Controller
         return $request->expectsJson() ? $this->state() : back();
     }
 
-    private function state(?string $message = null, int $status = 200): JsonResponse
+    private function state(?string $message = null, int $status = 200, ?array $ad = null): JsonResponse
     {
         return response()->json([
             'message' => $message,
             'count' => num($this->cart->count()),
             'subtotal' => taka($this->cart->subtotal()),
             'html' => view('store.partials.cart-lines', ['cart' => $this->cart])->render(),
+            'ad' => $ad,
         ], $status);
     }
 }

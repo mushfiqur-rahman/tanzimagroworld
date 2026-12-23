@@ -31,11 +31,11 @@ export function setUpCheckout() {
     });
 
     const showPayment = () => {
-        const method = form.querySelector('[name="payment_method"]:checked')?.value;
-        form.querySelectorAll('[data-pay]').forEach((box) => box.classList.toggle('hidden', box.dataset.pay !== method));
-        const needsRef = method && method !== 'cod';
+        const chosen = form.querySelector('[name="payment_method"]:checked');
+        form.querySelectorAll('[data-pay]').forEach((box) => box.classList.toggle('hidden', box.dataset.pay !== chosen?.value));
+        const needsRef = Boolean(chosen && 'needsRef' in chosen.dataset);
         find('ref').classList.toggle('hidden', !needsRef);
-        form.payment_ref.required = Boolean(needsRef);
+        form.payment_ref.required = needsRef;
     };
     form.querySelectorAll('[name="payment_method"]').forEach((radio) => radio.addEventListener('change', showPayment));
 

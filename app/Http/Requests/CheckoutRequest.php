@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Actions\OrderDetails;
 use App\Enums\PaymentMethod;
+use App\Services\AdTracking;
 use App\Services\ShopSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,7 @@ class CheckoutRequest extends FormRequest
         return $this->addressRules() + [
             'email' => ['nullable', 'string', 'email', 'max:255'],
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only($settings->paymentMethods())],
-            'payment_ref' => ['nullable', 'required_unless:payment_method,cod', 'string', 'alpha_num:ascii', 'min:6', 'max:30'],
+            'payment_ref' => ['nullable', 'required_if:payment_method,bkash,nagad', 'string', 'alpha_num:ascii', 'min:6', 'max:30'],
             'coupon' => ['nullable', 'string', 'max:30'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
@@ -41,13 +42,14 @@ class CheckoutRequest extends FormRequest
             upazilaId: (int) $this->validated('upazila_id'),
             addressLine: $this->validated('line'),
             paymentMethod: $method,
-            paymentRef: $method === PaymentMethod::Cod ? null : $this->validated('payment_ref'),
+            paymentRef: $method->needsReference() ? $this->validated('payment_ref') : null,
             couponCode: $this->validated('coupon'),
             customerNote: $this->validated('note'),
             userId: $this->user()?->id,
             email: $this->validated('email'),
             ip: $this->ip(),
             userAgent: $this->userAgent(),
+            adIds: app(AdTracking::class)->idsForOrder($this),
         );
     }
 }

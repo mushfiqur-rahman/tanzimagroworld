@@ -1,6 +1,7 @@
 @php $pictures = $product->images; @endphp
 <x-layouts.store :title="$product->meta_title ?: $product->localName()" :description="$product->meta_description ?: Str::limit((string) ($product->summary ?: $product->short), 160)" :image="$pictures->isNotEmpty() ? url($pictures->first()->url()) : null">
     <x-slot:head>
+        @if ($ad)<meta name="ad-event" content="{{ json_encode($ad) }}">@endif
         <x-json-ld :data="$schema" />
         @if ($product->faq)<x-json-ld :data="app(App\Services\StructuredData::class)->questions($product->faq)" />@endif
     </x-slot:head>

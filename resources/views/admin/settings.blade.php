@@ -19,7 +19,7 @@
             <x-input name="delivery[free_over]" type="number" min="1" label="Free delivery from (taka)" hint="Empty means never free" :value="$settings->get('delivery.free_over')" />
         </section>
         <section class="panel grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">Payment</h2>
-            <div class="sm:col-span-2"><x-toggle name="payment[cod]" label="Cash on delivery" :checked="$settings->get('payment.cod')" /></div>
+            <div class="sm:col-span-2"><x-toggle name="payment[cod]" label="Cash on delivery" :checked="$settings->get('payment.cod')" /><p class="text-sm text-muted">For automatic online payment, connect PayStation in <a class="link" href="{{ route('admin.connections.index') }}#paystation">Connections</a>.</p></div>
             <x-input name="payment[bkash_number]" label="bKash number" hint="Empty hides bKash. Customers send money and type the transaction ID, and you check it." :value="$settings->get('payment.bkash_number')" />
             <x-input name="payment[nagad_number]" label="Nagad number" hint="Empty hides Nagad" :value="$settings->get('payment.nagad_number')" />
         </section>
@@ -31,7 +31,7 @@
         <section class="panel grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">Sign-in codes by SMS</h2>
             <x-input name="signin[codes_per_phone]" type="number" min="1" label="Codes to one phone number in 24 hours" :value="$settings->get('signin.codes_per_phone')" required />
             <x-input name="signin[codes_per_day]" type="number" min="1" label="Codes from the whole shop in 24 hours" hint="Every SMS costs money, so this caps the bill" :value="$settings->get('signin.codes_per_day')" required />
-            @if (config('services.sms.driver') === 'log')<p class="text-sm text-danger sm:col-span-2">SMS is not connected yet, so no codes are going out.</p>@endif
+            @unless (app(App\Services\Sms::class)->isReady() && config('services.sms.driver') !== 'log')<p class="text-sm text-danger sm:col-span-2">SMS is not connected yet, so no codes are going out. Connect it in <a class="underline" href="{{ route('admin.connections.index') }}#sms">Connections</a>.</p>@endunless
         </section>
         <section class="panel grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">Google and Bing</h2>
             <x-input name="seo[google]" label="Google Search Console code" hint="Choose the HTML tag method there and paste the tag here" :value="$settings->get('seo.google')" />

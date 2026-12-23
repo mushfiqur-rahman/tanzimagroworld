@@ -24,10 +24,10 @@
                     <div class="space-y-3">
                         @foreach ($methods as $m)
                             <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line p-4 has-checked:border-green-700 has-checked:bg-green-50">
-                                <input type="radio" name="payment_method" value="{{ $m->value }}" class="size-5 accent-green-700" @checked(old('payment_method', $methods[0]->value) === $m->value)>
+                                <input type="radio" name="payment_method" value="{{ $m->value }}" class="size-5 accent-green-700" @if ($m->needsReference()) data-needs-ref @endif @checked(old('payment_method', $methods[0]->value) === $m->value)>
                                 <span class="font-medium">{{ $m->label() }}</span>
                             </label>
-                            @if ($m !== App\Enums\PaymentMethod::Cod)<p class="hidden px-2 text-sm" data-pay="{{ $m->value }}">{{ __('Send the total to :number with "Send Money", then write the transaction ID below.', ['number' => num($settings->get("payment.{$m->value}_number"))]) }}</p>@endif
+                            @if ($m->needsReference())<p class="hidden px-2 text-sm" data-pay="{{ $m->value }}">{{ __('Send the total to :number with "Send Money", then write the transaction ID below.', ['number' => num($settings->get("payment.{$m->value}_number"))]) }}</p>@elseif ($m === App\Enums\PaymentMethod::PayStation)<p class="hidden px-2 text-sm" data-pay="{{ $m->value }}">{{ __('After "Place order" we take you to PayStation, where you pay safely. We never see your card number or PIN.') }}</p>@endif
                         @endforeach
                         @error('payment_method')<p class="text-sm text-danger">{{ $message }}</p>@enderror
                         <div class="hidden" data-ref><x-input name="payment_ref" :label="__('Transaction ID')" maxlength="30" autocomplete="off" /></div>

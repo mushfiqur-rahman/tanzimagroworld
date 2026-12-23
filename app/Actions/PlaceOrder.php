@@ -77,6 +77,7 @@ class PlaceOrder
                 'payment_ref' => $details->paymentRef,
                 'customer_note' => $details->customerNote,
                 'admin_note' => $details->adminNote,
+                'ad_ids' => $details->adIds,
             ]);
 
             foreach ($variants as $variant) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\AdTracking;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
@@ -28,25 +29,27 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
         if (! app()->hasDebugModeEnabled() || ! $response->isServerError()) {
-            $response->headers->set('Content-Security-Policy', $this->policy($nonce));
+            $response->headers->set('Content-Security-Policy', $this->policy($nonce, $request->attributes->getBoolean(AdTracking::ON_PAGE)));
         }
 
         return $response;
     }
 
-    private function policy(string $nonce): string
+    private function policy(string $nonce, bool $withAds): string
     {
+        // Facebook's script, only on pages that load it: see App\Services\AdTracking.
+        [$script, $pixel] = $withAds ? [' https://connect.facebook.net', ' https://www.facebook.com'] : ['', ''];
         // Only while `npm run dev` is running on a development computer.
         $dev = app()->isLocal() && Vite::isRunningHot() ? ' '.trim(file_get_contents(Vite::hotFile())) : '';
         $socket = $dev === '' ? '' : ' '.preg_replace('/^http/', 'ws', trim($dev));
 
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'{$dev}",
+            "script-src 'self' 'nonce-{$nonce}'{$script}{$dev}",
             "style-src 'self' 'nonce-{$nonce}'{$dev}".($dev === '' ? '' : " 'unsafe-inline'"),
-            "img-src 'self' data:{$dev}",
+            "img-src 'self' data:{$pixel}{$dev}",
             "font-src 'self'{$dev}",
-            "connect-src 'self'{$dev}{$socket}",
+            "connect-src 'self'{$script}{$pixel}{$dev}{$socket}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

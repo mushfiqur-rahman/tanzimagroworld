@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\ChangeOrderStatus;
+use App\Actions\ConfirmOnlinePayment;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\BlockedPhone;
+use App\Models\CourierCheck;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Services\CourierHistory;
 use App\Services\Reports;
 use App\Services\ShopSettings;
 use App\Support\Csv;
@@ -20,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class OrderController extends Controller
 {
@@ -27,16 +32,19 @@ class OrderController extends Controller
 
     public function index(Request $request, Reports $reports): View
     {
+        $orders = $this->filtered($request)->with('items')->latest()->paginate(25)->withQueryString();
+
         return view('admin.orders.index', [
-            'orders' => $this->filtered($request)->with('items')->latest()->paginate(25)->withQueryString(),
+            'orders' => $orders,
+            'checks' => CourierCheck::query()->whereIn('phone', $orders->pluck('phone')->unique())->get()->keyBy('phone'),
             'counts' => $reports->statusCounts(),
         ]);
     }
 
-    public function show(Order $order, Reports $reports): View
+    public function show(Order $order, Reports $reports, CourierHistory $couriers): View
     {
         return view('admin.orders.show', [
-            'order' => $order->load(['items', 'events.user', 'returnRequest', 'user']),
+            'order' => $order->load(['items', 'events.user', 'returnRequest', 'user', 'payments']),
             'history' => $reports->phoneHistory($order->phone, $order),
             'blocked' => BlockedPhone::has($order->phone),
             // Orders close together from one phone are often sent twice by mistake.
@@ -45,6 +53,8 @@ class OrderController extends Controller
             'sameNetwork' => $order->ip_network === null ? 0 : Order::query()->where('ip_network', $order->ip_network)->whereKeyNot($order->id)
                 ->whereBetween('created_at', [$order->created_at->copy()->subDay(), $order->created_at->copy()->addDay()])->count(),
             'couriers' => self::COURIERS,
+            'check' => CourierCheck::query()->where('phone', $order->phone)->first(),
+            'canCheck' => $couriers->isReady(),
         ]);
     }
 
@@ -76,6 +86,20 @@ class OrderController extends Controller
         ActivityLog::record('order.payment', $order->number, $data);
 
         return back()->with('success', 'Payment saved.');
+    }
+
+    /** For a customer who says they paid while the order still shows "Unpaid". */
+    public function checkPayment(Order $order, ConfirmOnlinePayment $confirm): RedirectResponse
+    {
+        try {
+            $paid = $order->payments()->whereNull('paid_at')->get()->map(fn (Payment $p) => $confirm->handle($p))->contains(true);
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'PayStation gave no answer. Please try again later.');
+        }
+
+        return back()->with($paid ? 'success' : 'error', $paid ? 'PayStation confirms the payment.' : 'PayStation has no new payment for this order.');
     }
 
     public function shipping(Request $request, Order $order): RedirectResponse
