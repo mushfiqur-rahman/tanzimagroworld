@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Actions\InviteStaff;
 use App\Models\Role;
+use App\Services\ShopSettings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 
@@ -14,7 +15,7 @@ class CreateOwner extends Command
 
     protected $description = 'Make someone the shop owner and print a one-time link to choose a password';
 
-    public function handle(InviteStaff $invite): int
+    public function handle(InviteStaff $invite, ShopSettings $settings): int
     {
         $email = mb_strtolower((string) $this->argument('email'));
         if (Validator::make(['email' => $email], ['email' => 'required|email'])->fails()) {
@@ -23,6 +24,10 @@ class CreateOwner extends Command
             return self::FAILURE;
         }
         $link = $invite->handle((string) $this->option('name'), $email, Role::OWNER);
+        if (blank($settings->get('contact.email'))) {
+            $settings->save(['contact' => ['email' => $email] + $settings->get('contact')]);
+            $this->info("New order alerts go to {$email}. Change this in Admin > Settings.");
+        }
         $this->info('Open this link within 60 minutes to choose a password:');
         $this->line($link);
 
