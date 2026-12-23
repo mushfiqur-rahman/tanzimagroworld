@@ -23,6 +23,9 @@ Laravel 13, Blade, Tailwind CSS 4, small plain JavaScript modules, MariaDB/MySQL
 - Record what people do with `ActivityLog::record()`. Never put passwords, codes or typed-in sign-in names in it.
 - Emails to customers must not repeat text that a visitor typed.
 - Money is whole taka, stored as integers.
+- Keys of outside services live in `App\Services\Connections`, encrypted. Never show, log or commit one.
+- An order becomes paid online only through `App\Actions\ConfirmOnlinePayment`, which asks PayStation. Never trust the return page or a notification.
+- Nothing goes to Facebook without the visitor's yes. Use `App\Services\AdTracking`.
 
 ## Search engines and AI assistants
 

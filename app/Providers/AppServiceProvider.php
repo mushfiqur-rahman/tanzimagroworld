@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Permission;
 use App\Models\User;
 use App\Services\Cart;
+use App\Services\Connections;
 use App\Services\ShopSettings;
 use App\View\Composers\AdminLayoutComposer;
 use App\View\Composers\StoreLayoutComposer;
@@ -24,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(ShopSettings::class);
+        $this->app->scoped(Connections::class);
         $this->app->scoped(Cart::class, fn ($app) => new Cart($app['session.store']));
     }
 
@@ -61,6 +63,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('quote', fn (Request $r) => Limit::perMinute(40)->by($r->session()->getId().$r->ip()));
         RateLimiter::for('track', fn (Request $r) => Limit::perMinutes(10, 20)->by($r->ip()));
         RateLimiter::for('sign-in', fn (Request $r) => Limit::perMinute(30)->by($r->ip()));
+        RateLimiter::for('pay', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
+        // PayStation's servers. Each call makes us ask PayStation once, so there is a limit all the same.
+        RateLimiter::for('pay-notify', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
         RateLimiter::for('forms', fn (Request $r) => Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
     }
 }

@@ -5,11 +5,13 @@ use App\Http\Controllers\Auth\PhoneSignInController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CatalogController;
 use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\CookieChoiceController;
 use App\Http\Controllers\Store\FaqController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\JustForYouController;
 use App\Http\Controllers\Store\LocaleController;
 use App\Http\Controllers\Store\PageController;
+use App\Http\Controllers\Store\PaymentController;
 use App\Http\Controllers\Store\ProductController;
 use App\Http\Controllers\Store\SeoController;
 use App\Http\Controllers\Store\TrackingController;
@@ -36,10 +38,15 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('thro
 Route::post('/checkout/quote', [CheckoutController::class, 'quote'])->middleware('throttle:quote')->name('checkout.quote');
 Route::get('/order-received', [CheckoutController::class, 'received'])->name('checkout.received');
 
+Route::get('/pay/{order}', [PaymentController::class, 'start'])->middleware('throttle:pay')->name('pay.start');
+Route::match(['get', 'post'], '/pay/return/{payment}', [PaymentController::class, 'back'])->middleware('throttle:pay')->name('pay.return');
+Route::post('/pay/notify', [PaymentController::class, 'notify'])->middleware('throttle:pay-notify')->name('pay.notify');
+
 Route::get('/track', [TrackingController::class, 'create'])->name('track');
 Route::post('/track', [TrackingController::class, 'show'])->middleware('throttle:track')->name('track.show');
 
 Route::get('/areas/{district}', UpazilaController::class)->whereNumber('district')->name('upazilas');
+Route::post('/cookie-choice', CookieChoiceController::class)->middleware('throttle:quote')->name('cookie-choice');
 Route::post('/language/{locale}', LocaleController::class)->name('locale');
 Route::get('/faq', FaqController::class)->name('faq');
 Route::get('/page/{page}', PageController::class)->name('page');

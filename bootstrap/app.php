@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Service;
 use App\Http\Middleware\EnsureStaff;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -28,10 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticateSession::class,
             SignOutBlockedUsers::class,
         ]);
+        // PayStation calls these itself. They only make us ask PayStation, so a forged call does nothing.
+        $middleware->validateCsrfTokens(except: ['pay/notify', 'pay/return/*']);
+        // Written by Facebook's script, which cannot encrypt them. See App\Services\AdTracking.
+        $middleware->encryptCookies(except: ['_fbp', '_fbc']);
         $middleware->alias(['staff' => EnsureStaff::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('account.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A form with a mistake comes back filled in, but never with a key in it.
+        $exceptions->dontFlash(Service::secretFields());
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->expectsJson());
     })->create();

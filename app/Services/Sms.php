@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\Service;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -12,6 +13,14 @@ use RuntimeException;
  */
 class Sms
 {
+    /** A key from Admin > Connections is used instead of the one in .env. */
+    public function __construct(Connections $connections)
+    {
+        if ($connections->isReady(Service::Sms)) {
+            config(['services.sms' => ['driver' => 'sms.net.bd', 'key' => $connections->get(Service::Sms, 'key')]]);
+        }
+    }
+
     /** False hides sign-in by mobile code. "log" writes messages to a file, so it is never used on the live shop. */
     public function isReady(): bool
     {

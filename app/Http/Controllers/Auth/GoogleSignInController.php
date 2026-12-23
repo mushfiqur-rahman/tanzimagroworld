@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\SignInWithoutPassword;
+use App\Enums\Service;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Connections;
 use App\Services\ProvenIdentity;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Auth\Events\Registered;
@@ -17,8 +19,17 @@ use Symfony\Component\HttpFoundation\Response;
 
 class GoogleSignInController extends Controller
 {
+    /** Keys from Admin > Connections are used instead of the ones in .env. */
     public static function isReady(): bool
     {
+        $connections = app(Connections::class);
+        if ($connections->isReady(Service::Google)) {
+            config([
+                'services.google.client_id' => $connections->get(Service::Google, 'client_id'),
+                'services.google.client_secret' => $connections->get(Service::Google, 'client_secret'),
+            ]);
+        }
+
         return filled(config('services.google.client_id')) && filled(config('services.google.client_secret'));
     }
 

@@ -18,6 +18,7 @@
                     @if ($order->customer_note)<p class="mt-2 rounded-lg bg-green-50 p-3 text-sm">{{ $order->customer_note }}</p>@endif</div>
             </section>
             <section class="panel"><x-order-items :$order /></section>
+            @if ($check || $canCheck)@include('admin.orders.partials.courier-check')@endif
             @can('orders.manage')
                 <form method="post" action="{{ route('admin.orders.shipping', $order) }}" class="panel grid gap-4 sm:grid-cols-3">
                     @csrf @method('put')
@@ -38,6 +39,13 @@
                     <x-input name="refund_amount" type="number" min="0" label="Refunded (taka)" :value="$order->refund_amount" required />
                     <div class="self-end"><button class="btn btn-outline">Save payment</button></div>
                 </form>
+                @if ($order->payments->isNotEmpty())
+                    <section class="panel">
+                        <h2 class="font-semibold">Online payments</h2>
+                        <ul class="mt-2 divide-y divide-line text-sm">@foreach ($order->payments as $p)<li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ $p->created_at->format('j M, g:i A') }}, {{ taka($p->amount) }}@if ($p->is_test) <b class="text-danger">Test</b>@endif</span><span class="text-muted">{{ $p->paid_at ? 'Paid with '.($p->method ?: 'PayStation').', '.$p->trx_id : 'Not paid' }}</span></li>@endforeach</ul>
+                        @if ($order->payments->contains('paid_at', null))<form method="post" action="{{ route('admin.orders.payment-check', $order) }}" class="mt-3">@csrf<button class="btn btn-outline btn-small">Ask PayStation again</button></form>@endif
+                    </section>
+                @endif
             @endcan
         </div>
         <div class="space-y-6">

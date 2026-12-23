@@ -47,6 +47,7 @@ class AdminLayoutComposer
             ]],
             ['Shop', 'fa-gear', [
                 ['admin.settings.edit', 'fa-sliders', 'Settings', Permission::ManageSettings],
+                ['admin.connections.index', 'fa-plug', 'Connections', Permission::ManageSettings],
                 ['admin.staff.index', 'fa-user-shield', 'Staff', Permission::ManageStaff],
                 ['admin.roles.index', 'fa-key', 'Roles', Permission::ManageStaff],
                 ['admin.activity', 'fa-clock-rotate-left', 'Activity log', Permission::ViewActivity],

@@ -78,7 +78,7 @@ If an update fails, the shop goes back to the version that worked. Product photo
 - Place a test order, check both emails, then cancel it.
 - In hPanel under **Backups**, check that files and databases are saved every day.
 
-**Remove old activity lines by itself.** In **Advanced > Cron Jobs**, add a **Custom** job for every minute, with your own account name:
+**Remove old activity lines and look for late online payments by itself.** In **Advanced > Cron Jobs**, add a **Custom** job for every minute, with your own account name:
 
 ```sh
 /usr/bin/php /home/u123456789/domains/tanzimagroworld.com/shop/artisan schedule:run

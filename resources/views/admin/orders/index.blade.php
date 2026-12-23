@@ -22,7 +22,7 @@
                 <tr>
                     <td><input type="checkbox" data-tick name="orders[]" value="{{ $o->number }}" class="size-5 accent-green-700" aria-label="Choose {{ $o->number }}"></td>
                     <td><a class="link" href="{{ route('admin.orders.show', $o) }}">{{ $o->number }}</a><br><span class="whitespace-nowrap text-muted">{{ $o->created_at->format('j M, g:i A') }}</span></td>
-                    <td>{{ $o->name }}<br><a class="link" href="tel:{{ $o->phone }}">{{ $o->phone }}</a></td>
+                    <td>{{ $o->name }}<br><a class="link" href="tel:{{ $o->phone }}">{{ $o->phone }}</a>@if ($c = $checks->get($o->phone))<br><x-badge :tone="$c->risk->tone()">{{ $c->risk->label() }}{{ $c->total ? ', '.$c->percent().'%' : '' }}</x-badge>@endif</td>
                     <td class="min-w-48">{{ $o->items->map(fn ($i) => "{$i->product_name}, {$i->variant_label} × {$i->qty}")->implode('; ') }}</td>
                     <td class="font-medium">{{ taka($o->total) }}</td>
                     <td><x-badge :tone="$o->payment_status->tone()">{{ $o->payment_status->label() }}</x-badge><br><span class="text-muted">{{ $o->payment_method->label() }}</span></td>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\AdTracking;
 use App\Services\ShopSettings;
 use App\Services\StructuredData;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function __invoke(Request $request, Product $product, ShopSettings $settings, StructuredData $data): View
+    public function __invoke(Request $request, Product $product, ShopSettings $settings, StructuredData $data, AdTracking $ads): View
     {
         $product->load(['category', 'activeVariants', 'images']);
         abort_unless($product->isVisible(), 404);
@@ -20,10 +21,13 @@ class ProductController extends Controller
         $rating = round((float) $product->approvedReviews()->reorder()->avg('rating'), 1);
         $reviewCount = $product->approvedReviews()->count();
 
+        // Search results link to one size with ?size=, so its price is the one shown first.
+        $main = $product->activeVariants->firstWhere('id', $request->integer('size')) ?? $product->mainVariant();
+
         return view('store.product', [
             'product' => $product,
-            // Search results link to one size with ?size=, so its price is the one shown first.
-            'main' => $product->activeVariants->firstWhere('id', $request->integer('size')) ?? $product->mainVariant(),
+            'main' => $main,
+            'ad' => $ads->report($request, 'ViewContent', $main),
             'reviews' => $reviews,
             'rating' => $rating,
             'reviewCount' => $reviewCount,

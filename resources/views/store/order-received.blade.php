@@ -8,6 +8,15 @@
             <p class="text-2xl font-bold tracking-wide">{{ $order->number }}</p>
             <p class="mt-1 text-sm text-muted">{{ __('Keep this number. You need it and your phone number to track the order.') }}</p>
         </div>
+        @if ($canPay)
+            <div class="panel mt-4 text-center">
+                <p>{{ __('Pay :amount now with bKash, Nagad or a card.', ['amount' => taka($order->amountDue())]) }}</p>
+                <a class="btn btn-primary mt-3 w-full text-lg sm:w-auto sm:px-12" href="{{ route('pay.start', $order) }}" @if (session('pay_now')) data-pay-now @endif><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('Pay now') }}</a>
+                <p class="mt-2 text-sm text-muted">{{ session('pay_now') ? __('Taking you to PayStation...') : __('You pay on the page of PayStation, our payment company.') }}</p>
+            </div>
+        @elseif ($order->payment_status === App\Enums\PaymentStatus::Paid)
+            <p class="panel mt-4 text-center font-medium text-green-800"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ __('Paid: :amount', ['amount' => taka($order->paid_amount)]) }}</p>
+        @endif
         <div class="panel mt-4"><x-order-items :$order /></div>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
             <a class="btn btn-primary" href="{{ route('track') }}">{{ __('Track order') }}</a>

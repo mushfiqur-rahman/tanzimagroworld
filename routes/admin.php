@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\BlockedPhoneController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ConnectionController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\CourierCheckController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExpenseController;
@@ -39,6 +41,8 @@ Route::middleware($can(Permission::ManageOrders))->group(function () {
     Route::post('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
     Route::put('/orders/{order}/payment', [OrderController::class, 'payment'])->name('orders.payment');
     Route::put('/orders/{order}/shipping', [OrderController::class, 'shipping'])->name('orders.shipping');
+    Route::post('/orders/{order}/courier-check', CourierCheckController::class)->middleware('throttle:forms')->name('orders.courier-check');
+    Route::post('/orders/{order}/payment-check', [OrderController::class, 'checkPayment'])->middleware('throttle:forms')->name('orders.payment-check');
     Route::put('/returns/{return}', [ReturnRequestController::class, 'update'])->name('returns.update');
     Route::post('/blocked-phones', [BlockedPhoneController::class, 'store'])->name('blocked-phones.store');
     Route::delete('/blocked-phones/{blockedPhone}', [BlockedPhoneController::class, 'destroy'])->name('blocked-phones.destroy');
@@ -92,6 +96,13 @@ Route::middleware($can(Permission::ManageSettings))->group(function () {
     Route::get('/settings', [SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/test-email', [SettingController::class, 'testEmail'])->middleware('throttle:forms')->name('settings.test-email');
+});
+
+// Whoever changes these keys decides where the money goes, so the password is asked again.
+Route::middleware([$can(Permission::ManageSettings), 'password.confirm'])->group(function () {
+    Route::get('/connections', [ConnectionController::class, 'index'])->name('connections.index');
+    Route::put('/connections/{service}', [ConnectionController::class, 'update'])->name('connections.update');
+    Route::delete('/connections/{service}', [ConnectionController::class, 'destroy'])->name('connections.destroy');
 });
 
 Route::middleware([$can(Permission::ManageStaff), 'password.confirm'])->group(function () {

@@ -179,10 +179,27 @@ MAIL_PASSWORD=its password
 
 Restart the shop, then press **Send a test email to me** in **Admin > Settings**. Until then, emails are only written to `storage/logs/laravel.log`. Ask your hosting company to set up SPF and DKIM for the domain, or emails may land in spam.
 
+## Connect outside services
+
+The owner does this in **Admin > Shop > Connections**. No code and no `.env` changes are needed. Until a service is switched on, customers see nothing of it.
+
+1. Open an account with the company. Each box on the page has a link and says which key to look for.
+2. Paste the keys, tick **Switched on** and save.
+
+| Service | What it does | Good to know |
+| --- | --- | --- |
+| PayStation | Customers pay with bKash, Nagad or a card, and the order is marked as paid by itself | Start in **Test** mode, which only staff can see. Send the IPN URL from the page to PayStation. Then enter the live keys and choose **Live**. |
+| BD Courier | Shows on an order how many parcels this phone number received or sent back | It only informs, it never blocks an order. The free plan has a daily limit, so an answer is used again for 24 hours. |
+| Facebook ads | Reports visits and sales from the browser and from the server | Visitors are asked first. Without a yes, nothing is sent. |
+| SMS and Google | Sign-in by mobile code or Google account | See below. |
+
+If a service stops working, its box shows **Problem** and the reason. The privacy page names the services that are on.
+
+Keys are stored encrypted with `APP_KEY` from `.env`. If that key changes, type the service keys in again. To add another service, add a case to `app/Enums/Service.php` and a class in `app/Services` that uses its keys.
+
 ## Sign-in by mobile code and Google
 
-Customers can always sign in with a password. The other two ways show on the live shop once their keys are in `.env`:
-
+Customers can always sign in with a password. The other two ways show on the live shop once their keys are in **Admin > Connections**. Keys in `.env` also work:
 - **Mobile code**: open an account with sms.net.bd, then set `SMS_DRIVER=sms.net.bd` and `SMS_API_KEY`. To use another SMS company, add it in `app/Services/Sms.php`. **Admin > Settings > Sign-in codes by SMS** limits how many codes go out, because each one costs money.
 - **Google**: make an OAuth client at https://console.cloud.google.com/apis/credentials with the address `https://your-shop/login/google/callback`, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 

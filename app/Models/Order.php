@@ -32,6 +32,8 @@ class Order extends Model
             'payment_method' => PaymentMethod::class,
             'payment_status' => PaymentStatus::class,
             'delivered_at' => 'datetime',
+            'ad_ids' => 'array',
+            'sale_reported_at' => 'datetime',
         ];
     }
 
@@ -55,6 +57,12 @@ class Order extends Model
         return $this->hasMany(OrderEvent::class)->orderBy('id');
     }
 
+    /** Tries to pay online. */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
     public function returnRequest(): HasOne
     {
         return $this->hasOne(ReturnRequest::class);
@@ -70,10 +78,16 @@ class Order extends Model
         return $this->payment_status === PaymentStatus::Unpaid ? $this->total - $this->paid_amount : 0;
     }
 
-    /** Customers can cancel by themselves only before we confirm by phone. */
+    public function canBePaidOnline(): bool
+    {
+        return $this->payment_method === PaymentMethod::PayStation && $this->amountDue() > 0
+            && ! in_array($this->status->value, OrderStatus::lost(), true);
+    }
+
+    /** Customers can cancel by themselves only before we confirm by phone, and not when we have to send money back. */
     public function canBeCancelledByCustomer(): bool
     {
-        return $this->status === OrderStatus::New;
+        return $this->status === OrderStatus::New && $this->payment_status !== PaymentStatus::Paid;
     }
 
     public function canRequestReturn(): bool

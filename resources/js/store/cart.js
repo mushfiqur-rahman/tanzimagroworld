@@ -1,5 +1,6 @@
 import { send } from '../lib/http';
 import { toast } from '../lib/toast';
+import { trackAd } from './pixel';
 
 function show(state) {
     document.querySelectorAll('[data-cart-count]').forEach((el) => (el.textContent = state.count));
@@ -24,6 +25,7 @@ export function setUpCart() {
 
         if (body.html !== undefined) show(body);
         toast(body.message);
+        trackAd(body.ad);
         if (ok && method === 'POST') document.getElementById('cart-drawer')?.showModal();
     });
 

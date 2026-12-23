@@ -8,6 +8,7 @@
     <x-slot:head>
         @if ($settings->get('seo.google'))<meta name="google-site-verification" content="{{ $settings->get('seo.google') }}">@endif
         @if ($settings->get('seo.bing'))<meta name="msvalidate.01" content="{{ $settings->get('seo.bing') }}">@endif
+        @if ($pixel)<meta name="fb-pixel" content="{{ $pixel }}">@endif
         <meta property="og:type" content="website">
         <meta property="og:locale" content="{{ app()->getLocale() === 'bn' ? 'bn_BD' : 'en_US' }}">
         <meta property="og:image" content="{{ $image ?? asset('share.jpg') }}">
@@ -87,6 +88,7 @@
                         <li><a class="hover:underline" href="{{ route('track') }}">{{ __('Track order') }}</a></li>
                         <li><a class="hover:underline" href="{{ route('faq') }}">{{ __('FAQ') }}</a></li>
                         @foreach ($footerPages as $p)<li><a class="hover:underline" href="{{ route('page', $p) }}">{{ $p->title }}</a></li>@endforeach
+                        @if ($hasAds)<li><form method="post" action="{{ route('cookie-choice') }}">@csrf<button name="choice" value="ask" class="hover:underline">{{ __('Cookie choice') }}</button></form></li>@endif
                     </ul>
                 </div>
                 <div>
@@ -140,6 +142,8 @@
                 <x-language-switch class="mt-4" />
             </div>
         </dialog>
+
+        @if ($askAboutAds)@include('store.partials.cookie-choice')@endif
 
         <p data-toast role="status" class="fixed bottom-6 left-1/2 z-50 hidden -translate-x-1/2 rounded-lg bg-ink px-5 py-3 text-white shadow-lg"></p>
     </body>

@@ -23,5 +23,7 @@ final readonly class OrderDetails
         public ?string $email = null,
         public ?string $ip = null,
         public ?string $userAgent = null,
+        /** @var array<string, string>|null See App\Services\AdTracking. */
+        public ?array $adIds = null,
     ) {}
 }

@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\OrderStatus;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Services\AdTracking;
 use App\Services\Inventory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,12 +14,12 @@ use Illuminate\Validation\ValidationException;
 /** Moves an order to its next step and does what that step implies for stock and coupons. */
 class ChangeOrderStatus
 {
-    public function __construct(private readonly Inventory $inventory) {}
+    public function __construct(private readonly Inventory $inventory, private readonly AdTracking $ads) {}
 
     /** @param  bool  $restock  For returns: whether the goods can be sold again. Cancelled orders are always restocked. */
     public function handle(Order $order, OrderStatus $to, ?string $note = null, bool $restock = false): Order
     {
-        return DB::transaction(function () use ($order, $to, $note, $restock) {
+        $order = DB::transaction(function () use ($order, $to, $note, $restock) {
             $order = Order::query()->with('items')->lockForUpdate()->findOrFail($order->id);
 
             if (! $order->status->canBecome($to)) {
@@ -43,5 +44,8 @@ class ChangeOrderStatus
 
             return $order;
         });
+        $this->ads->orderMoved($order);
+
+        return $order;
     }
 }

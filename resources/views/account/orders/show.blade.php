@@ -1,5 +1,6 @@
 <x-layouts.account :title="__('Order :number', ['number' => $order->number])">
     <div class="mb-4 flex flex-wrap gap-2">
+        @if ($order->canBePaidOnline() && app(App\Services\PayStation::class)->isOffered())<a class="btn btn-primary btn-small" href="{{ route('pay.start', $order) }}"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('Pay now') }}</a>@endif
         <a class="btn btn-outline btn-small" href="{{ route('account.orders.invoice', $order) }}" target="_blank"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>{{ __('Invoice') }}</a>
         <form method="post" action="{{ route('account.orders.reorder', $order) }}">@csrf<button class="btn btn-outline btn-small"><i class="fa-solid fa-rotate" aria-hidden="true"></i>{{ __('Order again') }}</button></form>
         @if ($order->canBeCancelledByCustomer())

@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Store;
 
 use App\Actions\PlaceOrder;
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\ActivityLog;
 use App\Models\Order;
+use App\Services\AdTracking;
 use App\Services\Cart;
 use App\Services\CartLine;
 use App\Services\Coupons;
+use App\Services\CourierHistory;
 use App\Services\OrderLimits;
 use App\Services\OrderMailer;
+use App\Services\PayStation;
 use App\Services\ShopSettings;
 use App\Support\Digits;
 use App\Support\Geo;
@@ -25,11 +29,12 @@ class CheckoutController extends Controller
 {
     public function __construct(private readonly Cart $cart, private readonly ShopSettings $settings) {}
 
-    public function create(Request $request, Geo $geo): View|RedirectResponse
+    public function create(Request $request, Geo $geo, AdTracking $ads): View|RedirectResponse
     {
         if ($this->cart->isEmpty()) {
             return redirect()->route('cart');
         }
+        $ads->reportCheckout($request, $this->cart);
         $addresses = $request->user()?->addresses ?? collect();
 
         return view('store.checkout', [
@@ -65,7 +70,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(CheckoutRequest $request, PlaceOrder $placeOrder, OrderLimits $limits, OrderMailer $mailer): RedirectResponse
+    public function store(CheckoutRequest $request, PlaceOrder $placeOrder, OrderLimits $limits, OrderMailer $mailer, CourierHistory $couriers, AdTracking $ads): RedirectResponse
     {
         if ($request->looksAutomated()) {
             ActivityLog::record('order.refused', null, ['reason' => 'bot']);
@@ -91,16 +96,19 @@ class CheckoutController extends Controller
         ActivityLog::record('order.place', $order->number, ['total' => $order->total]);
         $mailer->thankCustomer($order, app()->getLocale());
         $mailer->tellShop($order);
+        $couriers->checkLater($order->phone);
+        $ads->orderMoved($order);
 
-        return redirect()->route('checkout.received');
+        // The page itself opens PayStation. The content policy does not let a form lead to another website.
+        return redirect()->route('checkout.received')->with('pay_now', $order->payment_method === PaymentMethod::PayStation);
     }
 
     /** Only the browser that placed the order can open this page. */
-    public function received(Request $request): View|RedirectResponse
+    public function received(Request $request, PayStation $payStation): View|RedirectResponse
     {
         $order = Order::query()->with('items')->find($request->session()->get('last_order'));
 
-        return $order ? view('store.order-received', compact('order')) : redirect()->route('home');
+        return $order ? view('store.order-received', ['order' => $order, 'canPay' => $order->canBePaidOnline() && $payStation->isOffered()]) : redirect()->route('home');
     }
 
     /** A real customer can still order by phone, and a fraudster does not learn which rule stopped them. */
