@@ -183,19 +183,28 @@ class AdminTest extends TestCase
         $this->post('/admin/products', $form)->assertSessionHasErrors('variants.0.id');
     }
 
+    public function test_a_new_product_is_saved_with_its_photos(): void
+    {
+        Storage::fake('public');
+        $this->post('/admin/products', $this->productForm(['images' => [$this->png(), $this->png()]]))->assertSessionHasNoErrors();
+        $this->assertSame(2, Product::query()->where('slug', 'black-seed')->sole()->images()->count());
+    }
+
     public function test_only_real_pictures_can_be_uploaded(): void
     {
         Storage::fake('public');
-        $product = Product::factory()->create();
-        $url = "/admin/products/{$product->slug}/images";
+        $this->post('/admin/products', $this->productForm());
+        $product = Product::query()->where('slug', 'black-seed')->sole();
+        $url = '/admin/products/black-seed';
+        $save = fn (UploadedFile $photo) => $this->put($url, $this->productForm(['images' => [$photo]]));
 
-        $this->post($url, ['images' => [$this->png('shell.php.png')]])->assertSessionHasNoErrors();
+        $save($this->png('shell.php.png'))->assertSessionHasNoErrors();
         $path = $product->images()->sole()->path;
-        $this->assertMatchesRegularExpression('#^products/[A-Za-z0-9]{40}\.png$#', $path);
+        $this->assertMatchesRegularExpression('#^products/[A-Za-z0-9]{40}\.(png|webp)$#', $path);
         Storage::disk('public')->assertExists($path);
 
         foreach (['shell.php' => '<?php echo 1;', 'fake.png' => '<?php echo 1;', 'x.svg' => '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'] as $name => $content) {
-            $this->post($url, ['images' => [UploadedFile::fake()->createWithContent($name, $content)]])->assertSessionHasErrors();
+            $save(UploadedFile::fake()->createWithContent($name, $content))->assertSessionHasErrors('images.0');
         }
         $this->assertSame(1, $product->images()->count());
     }

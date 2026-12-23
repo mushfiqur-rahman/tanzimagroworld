@@ -8,21 +8,25 @@
             @if ($product->status === App\Enums\ProductStatus::Published)<a class="btn btn-outline" target="_blank" href="{{ route('products.show', $product) }}">View in shop</a>@endif
             <x-admin.delete :action="route('admin.products.destroy', $product)" question="Delete this product and its photos? This cannot be undone. Old orders are kept." />
         </x-slot:actions>
-        <section class="panel mb-6">
-            <h2 class="mb-3 font-semibold">Photos</h2>
-            <div class="flex flex-wrap gap-3">
-                @foreach ($product->images as $image)
-                    <div class="w-32 space-y-1 text-center">
-                        <img src="{{ $image->url() }}" alt="{{ $image->alt }}" class="size-32 rounded-lg object-cover">
-                        @if ($loop->first)<x-badge tone="green">Main photo</x-badge>@else<form method="post" action="{{ route('admin.products.images.main', [$product, $image->id]) }}">@csrf<button class="link text-sm">Make main</button></form>@endif
-                        <form method="post" action="{{ route('admin.products.images.destroy', [$product, $image->id]) }}" data-confirm="Delete this photo?">@csrf @method('delete')<button class="text-sm text-danger">Delete</button></form>
-                    </div>
-                @endforeach
-            </div>
-            <form method="post" action="{{ route('admin.products.images.store', $product) }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-3">@csrf<label class="text-sm">Add photos (JPG, PNG or WebP, up to 2 MB each)<input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple required class="control mt-1"></label><button class="btn btn-outline">Upload</button></form>
-        </section>
     @endif
-    <form method="post" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="space-y-6">
+    {{-- The photos have small forms of their own, so the file field joins the product form by its id. --}}
+    <section class="panel mb-6">
+        <h2 class="mb-3 font-semibold">Photos</h2>
+        <div class="flex flex-wrap gap-3">
+            @foreach ($product->images as $image)
+                <div class="w-32 space-y-1 text-center">
+                    <img src="{{ $image->url() }}" alt="{{ $image->alt }}" class="size-32 rounded-lg object-cover">
+                    @if ($loop->first)<x-badge tone="green">Main photo</x-badge>@else<form method="post" action="{{ route('admin.products.images.main', [$product, $image->id]) }}">@csrf<button class="link text-sm">Make main</button></form>@endif
+                    <form method="post" action="{{ route('admin.products.images.destroy', [$product, $image->id]) }}" data-confirm="Delete this photo?">@csrf @method('delete')<button class="text-sm text-danger">Delete</button></form>
+                </div>
+            @endforeach
+        </div>
+        <div class="mt-3 flex flex-wrap items-end gap-3">
+            <label class="text-sm">Add photos (JPG, PNG or WebP, up to 10 MB each)<input type="file" name="images[]" form="product-form" accept="image/jpeg,image/png,image/webp" multiple class="control mt-1"></label>
+            <button form="product-form" class="btn btn-primary">Save product</button>
+        </div>
+    </section>
+    <form method="post" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" id="product-form" enctype="multipart/form-data" class="space-y-6">
         @csrf @if ($product->exists) @method('put') @endif
         <section class="panel grid gap-4 sm:grid-cols-2">
             <x-input name="name" label="Name" :value="$product->name" required maxlength="120" />

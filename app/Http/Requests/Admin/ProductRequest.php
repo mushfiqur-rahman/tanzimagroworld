@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Actions\AddProductPhotos;
 use App\Enums\ProductStatus;
 use App\Models\ProductVariant;
+use App\Services\ImageStore;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -65,6 +67,8 @@ class ProductRequest extends FormRequest
             'variants.*.low_stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variants.*.is_active' => ['required', 'boolean'],
             'default_variant' => ['nullable', 'integer', 'min:0', 'max:19'],
+            'images' => ['array', 'max:'.max(0, AddProductPhotos::MAX - ($product?->images()->count() ?? 0))],
+            'images.*' => ImageStore::RULES,
         ];
     }
 
@@ -88,6 +92,10 @@ class ProductRequest extends FormRequest
             'slug.regex' => 'The web address may only have small English letters, numbers and hyphens, like sundarban-honey.',
             'variants.required' => 'Add at least one size with a price.',
             'variants.*.compare_at.gt' => 'The old price must be higher than the price.',
+            'images.max' => 'A product can have up to '.AddProductPhotos::MAX.' photos.',
+            'images.*.max' => 'A photo is bigger than 10 MB. Choose a smaller one.',
+            'images.*.dimensions' => 'A photo is more than 8200 pixels wide or high. Choose a smaller one.',
+            'images.*' => 'A photo could not be read. Choose a JPG, PNG or WebP picture.',
         ];
     }
 }
