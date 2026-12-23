@@ -105,6 +105,25 @@ class SearchEngineTest extends TestCase
         $this->get('/')->assertSee(route('faq'));
     }
 
+    public function test_the_sitemap_lists_every_indexed_page_and_browsers_can_show_it(): void
+    {
+        $answer = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml');
+        $policy = $answer->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("default-src 'none'; style-src 'unsafe-inline'", $policy);
+        $this->assertStringNotContainsString('script-src', $policy);
+        $this->assertStringNotContainsString("'unsafe-inline'", $this->get('/')->headers->get('Content-Security-Policy'));
+
+        $urls = [];
+        foreach (simplexml_load_string($answer->getContent())->url as $entry) {
+            $urls[] = (string) $entry->loc;
+        }
+        $this->assertSame($urls, array_unique($urls));
+        $this->assertCount(5 + Category::query()->active()->count() + Product::query()->visible()->count() + Page::query()->published()->count(), $urls);
+        foreach ($urls as $url) {
+            $this->get($url)->assertOk()->assertSee('<link rel="canonical" href="'.$url.'">', false);
+        }
+    }
+
     public function test_later_list_pages_have_their_own_address(): void
     {
         ProductVariant::factory()->count(13)->create();
