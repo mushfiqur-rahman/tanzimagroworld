@@ -20,6 +20,16 @@ database_opens() {
         catch (Throwable $e) { fwrite(STDERR, $e->getMessage()."\n"); exit(1); }'
 }
 
+# Asks the live address itself, because a wrong document root in hPanel cannot be seen from here.
+check_live() {
+    local code
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://$domain/up") || true
+    if [ "$code" = 200 ]; then echo "Visitors can open the shop."; return; fi
+    echo "The address does not open the shop yet (answer: $code). In hPanel, the document root must be:"
+    echo "  $site/public_html"
+    echo "without /public at the end. Then wait a few minutes and try again."
+}
+
 main() {
     cd "$(dirname "${BASH_SOURCE[0]}")/.."
     . deploy/php.sh
@@ -62,6 +72,7 @@ main() {
     php artisan shop:owner "$(ask "Your own email, to sign in to the admin")" --name="$(ask "Your name")"
     echo
     echo "The shop is at https://$domain and the admin at https://$domain/admin"
+    check_live
 }
 
 main "$@"; exit
