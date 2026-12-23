@@ -25,7 +25,7 @@
                     <td>{{ $o->name }}<br><a class="link" href="tel:{{ $o->phone }}">{{ $o->phone }}</a>@if ($c = $checks->get($o->phone))<br><x-badge :tone="$c->risk->tone()">{{ $c->risk->label() }}{{ $c->total ? ', '.$c->percent().'%' : '' }}</x-badge>@endif</td>
                     <td class="min-w-48">{{ $o->items->map(fn ($i) => "{$i->product_name}, {$i->variant_label} × {$i->qty}")->implode('; ') }}</td>
                     <td class="font-medium">{{ taka($o->total) }}</td>
-                    <td><x-badge :tone="$o->payment_status->tone()">{{ $o->payment_status->label() }}</x-badge><br><span class="text-muted">{{ $o->payment_method->label() }}</span></td>
+                    <td><x-badge :tone="$o->payment_status->tone()">{{ $o->payment_status->label() }}</x-badge><br><span class="text-muted">{{ $o->paymentLabel() }}</span></td>
                     <td><x-badge :tone="$o->status->tone()" :icon="$o->status->icon()">{{ $o->status->label() }}</x-badge></td>
                 </tr>
             @endforeach

@@ -1,7 +1,10 @@
 <x-layouts.admin title="Connections">
     <p class="mb-6 max-w-4xl text-muted">Connect a service when you have an account with it. Fill in its keys, switch it on and save. Everything here is optional, and the shop works without it. Keys are stored encrypted and are never shown again.</p>
     <div class="max-w-4xl space-y-6">
+        <h2 class="text-lg font-semibold">Online payment</h2>
+        <p class="text-sm text-muted">One is enough. You can also switch on several, and customers choose.</p>
         @foreach ($services as $service)
+            @if ($service === App\Enums\Service::BdCourier)<h2 class="pt-4 text-lg font-semibold">Other services</h2>@endif
             @php
                 $id = $service->value;
                 $saved = $connections->find($service);

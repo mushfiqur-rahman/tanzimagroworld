@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AuthenticateSession::class,
             SignOutBlockedUsers::class,
         ]);
-        // PayStation calls these itself. They only make us ask PayStation, so a forged call does nothing.
+        // Payment companies call these. They only make us ask the company, so a forged call does nothing.
         $middleware->validateCsrfTokens(except: ['pay/notify', 'pay/return/*']);
         // Written by Facebook's script, which cannot encrypt them. See App\Services\AdTracking.
         $middleware->encryptCookies(except: ['_fbp', '_fbc']);

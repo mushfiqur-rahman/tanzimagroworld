@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\DeliveryZone;
-use App\Enums\PaymentMethod;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 
@@ -46,23 +45,6 @@ class ShopSettings
         $free = $this->get('delivery.free_over');
 
         return $free !== null && $subtotal >= $free ? 0 : (int) $this->get("delivery.{$zone->value}_fee");
-    }
-
-    /** @return list<PaymentMethod> Methods that are switched on and ready to use. */
-    public function paymentMethods(): array
-    {
-        return array_values(array_filter(PaymentMethod::cases(), fn (PaymentMethod $m) => match ($m) {
-            PaymentMethod::Cod => (bool) $this->get('payment.cod'),
-            // Asked for only here, because PayStation reads these settings itself.
-            PaymentMethod::PayStation => app(PayStation::class)->isOffered(),
-            default => filled($this->get("payment.{$m->value}_number")),
-        }));
-    }
-
-    /** At least one way to pay has to work without an outside company. */
-    public function hasPaymentWithoutPayStation(): bool
-    {
-        return $this->get('payment.cod') || filled($this->get('payment.bkash_number')) || filled($this->get('payment.nagad_number'));
     }
 
     public function whatsappUrl(?string $text = null): string

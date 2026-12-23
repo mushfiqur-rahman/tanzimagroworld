@@ -6,7 +6,7 @@ use App\Enums\Service;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Services\Connections;
-use App\Services\ShopSettings;
+use App\Services\PaymentOptions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,7 +17,7 @@ use Illuminate\View\View;
 /** Keys of outside services. A saved secret is never sent back to the browser. */
 class ConnectionController extends Controller
 {
-    public function __construct(private readonly Connections $connections, private readonly ShopSettings $settings) {}
+    public function __construct(private readonly Connections $connections, private readonly PaymentOptions $options) {}
 
     public function index(): View
     {
@@ -61,7 +61,7 @@ class ConnectionController extends Controller
 
     private function keepAWayToPay(Service $service): void
     {
-        if ($service === Service::PayStation && ! $this->settings->hasPaymentWithoutPayStation()) {
+        if ($service->gateway() !== null && $this->options->withoutCompany() === []) {
             throw ValidationException::withMessages(["{$service->value}.active" => 'Switch on cash on delivery, bKash or Nagad in Settings first. Otherwise nobody can order.']);
         }
     }

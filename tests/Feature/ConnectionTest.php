@@ -14,7 +14,7 @@ use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\Connections;
-use App\Services\ShopSettings;
+use App\Services\PaymentOptions;
 use App\Services\Sms;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
@@ -192,7 +192,7 @@ class ConnectionTest extends TestCase
         $this->connectPayStation('test');
         $this->checkout()->assertSessionHasErrors('payment_method');
         $this->owner();
-        $this->assertContains(PaymentMethod::PayStation, app(ShopSettings::class)->paymentMethods());
+        $this->assertContains('paystation', array_column(app(PaymentOptions::class)->all(), 'value'));
     }
 
     public function test_staff_check_a_customer_with_bd_courier(): void

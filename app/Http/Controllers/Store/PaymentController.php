@@ -7,19 +7,19 @@ use App\Actions\StartOnlinePayment;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Services\PayStation;
+use App\Services\PaymentOptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
-/** Sends a customer to PayStation and takes them back. */
+/** Sends a customer to the payment company and takes them back. */
 class PaymentController extends Controller
 {
-    public function start(Request $request, Order $order, PayStation $payStation, StartOnlinePayment $start): RedirectResponse
+    public function start(Request $request, Order $order, PaymentOptions $options, StartOnlinePayment $start): RedirectResponse
     {
         abort_unless($this->isTheirs($request, $order), 404);
-        if (! $order->canBePaidOnline() || ! $payStation->isOffered()) {
+        if (! $order->canBePaidOnline() || ! $options->isOffered($order->payment_method->service())) {
             return $this->toOrder($request, $order);
         }
         try {
@@ -33,7 +33,7 @@ class PaymentController extends Controller
         return $url === null ? $this->toOrder($request, $order)->with('success', __('We have your payment. Thank you!')) : redirect()->away($url);
     }
 
-    /** Anyone can open this address, so it only makes us ask PayStation. */
+    /** Anyone can open this address, so it only makes us ask the payment company. */
     public function back(Request $request, Payment $payment, ConfirmOnlinePayment $confirm): RedirectResponse
     {
         $paid = rescue(fn () => $confirm->handle($payment), false);
@@ -43,11 +43,22 @@ class PaymentController extends Controller
             : ['error', __('We have not received a payment yet. If money left your account, please call us before you pay again.')]);
     }
 
-    /** PayStation's server calls this. It repeats the call until it gets a 200. */
+    /**
+     * Some companies send the customer back with a form post from their own website.
+     * Browsers leave our cookies out of that, so the session would be lost. This runs
+     * without a session and opens the same address in the normal way.
+     */
+    public function posted(string $payment): RedirectResponse
+    {
+        return new RedirectResponse(route('pay.return', $payment), 303);
+    }
+
+    /** The payment company's server calls this, and most repeat it until they get a 200. */
     public function notify(Request $request, ConfirmOnlinePayment $confirm): JsonResponse
     {
-        $invoice = $request->input('invoice_number');
-        $payment = is_string($invoice) ? Payment::query()->where('invoice', $invoice)->first() : null;
+        // Each company has its own word for our number. Nothing else in the message is used.
+        $number = collect($request->only(['invoice_number', 'tran_id', 'mer_txnid', 'order_id']))->first(fn ($v) => is_string($v) && $v !== '');
+        $payment = $number === null ? null : Payment::query()->where('invoice', $number)->orWhere('gateway_ref', $number)->first();
         abort_if($payment === null, 404);
 
         return rescue(fn () => $confirm->handle($payment), false)

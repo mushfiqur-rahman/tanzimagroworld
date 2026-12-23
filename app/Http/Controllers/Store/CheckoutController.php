@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Store;
 
 use App\Actions\PlaceOrder;
-use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutRequest;
 use App\Models\ActivityLog;
@@ -15,7 +14,7 @@ use App\Services\Coupons;
 use App\Services\CourierHistory;
 use App\Services\OrderLimits;
 use App\Services\OrderMailer;
-use App\Services\PayStation;
+use App\Services\PaymentOptions;
 use App\Services\ShopSettings;
 use App\Support\Digits;
 use App\Support\Geo;
@@ -43,7 +42,7 @@ class CheckoutController extends Controller
             'geo' => $geo,
             'addresses' => $addresses,
             'start' => $addresses->first(),
-            'methods' => $this->settings->paymentMethods(),
+            'methods' => app(PaymentOptions::class)->all(),
         ]);
     }
 
@@ -99,16 +98,16 @@ class CheckoutController extends Controller
         $couriers->checkLater($order->phone);
         $ads->orderMoved($order);
 
-        // The page itself opens PayStation. The content policy does not let a form lead to another website.
-        return redirect()->route('checkout.received')->with('pay_now', $order->payment_method === PaymentMethod::PayStation);
+        // The page itself opens the payment company's page. The content policy does not let a form lead to another website.
+        return redirect()->route('checkout.received')->with('pay_now', $order->payment_method->isOnline());
     }
 
     /** Only the browser that placed the order can open this page. */
-    public function received(Request $request, PayStation $payStation): View|RedirectResponse
+    public function received(Request $request, PaymentOptions $options): View|RedirectResponse
     {
         $order = Order::query()->with('items')->find($request->session()->get('last_order'));
 
-        return $order ? view('store.order-received', ['order' => $order, 'canPay' => $order->canBePaidOnline() && $payStation->isOffered()]) : redirect()->route('home');
+        return $order ? view('store.order-received', ['order' => $order, 'canPay' => $order->canBePaidOnline() && $options->isOffered($order->payment_method->service())]) : redirect()->route('home');
     }
 
     /** A real customer can still order by phone, and a fraudster does not learn which rule stopped them. */

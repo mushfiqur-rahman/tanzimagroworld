@@ -15,7 +15,7 @@
             </section>
             <section class="panel grid gap-4 sm:grid-cols-2">
                 <x-select name="source" label="Order came from" :options="$sources" required />
-                <x-select name="payment_method" label="Payment" :options="collect($methods)->mapWithKeys(fn ($m) => [$m->value => $m->label()])" required />
+                <x-select name="payment_method" label="Payment" :options="collect($methods)->pluck('label', 'value')" required />
                 <x-input name="payment_ref" label="Transaction ID" maxlength="60" />
                 <x-input name="coupon" label="Coupon code" maxlength="30" />
                 <x-textarea name="admin_note" wide="sm:col-span-2" rows="2" label="Private note" maxlength="1000" />

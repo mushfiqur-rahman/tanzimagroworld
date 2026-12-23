@@ -10,12 +10,12 @@ use Illuminate\Support\Collection;
 /** Questions people ask before ordering, answered from the current settings so they are never out of date. */
 class ShopAnswers
 {
-    public function __construct(private readonly ShopSettings $settings) {}
+    public function __construct(private readonly ShopSettings $settings, private readonly PaymentOptions $options) {}
 
     /** @return list<array{topic: FaqTopic, q: string, a: string}> */
     public function all(): array
     {
-        $methods = collect($this->settings->paymentMethods())->map->label()->implode(', ');
+        $methods = collect($this->options->all())->pluck('label')->unique()->implode(', ');
 
         return [
             ['topic' => FaqTopic::Delivery, 'q' => __('How much is the delivery charge, and how long does it take?'), 'a' => $this->delivery()],

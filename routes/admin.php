@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ManualOrderController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\ReportController;
@@ -100,6 +101,7 @@ Route::middleware($can(Permission::ManageSettings))->group(function () {
 
 // Whoever changes these keys decides where the money goes, so the password is asked again.
 Route::middleware([$can(Permission::ManageSettings), 'password.confirm'])->group(function () {
+    Route::resource('payment-accounts', PaymentAccountController::class)->except('show')->parameters(['payment-accounts' => 'account']);
     Route::get('/connections', [ConnectionController::class, 'index'])->name('connections.index');
     Route::put('/connections/{service}', [ConnectionController::class, 'update'])->name('connections.update');
     Route::delete('/connections/{service}', [ConnectionController::class, 'destroy'])->name('connections.destroy');

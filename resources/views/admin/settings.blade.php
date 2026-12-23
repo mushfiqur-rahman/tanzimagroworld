@@ -19,7 +19,7 @@
             <x-input name="delivery[free_over]" type="number" min="1" label="Free delivery from (taka)" hint="Empty means never free" :value="$settings->get('delivery.free_over')" />
         </section>
         <section class="panel grid gap-4 sm:grid-cols-2"><h2 class="font-semibold sm:col-span-2">Payment</h2>
-            <div class="sm:col-span-2"><x-toggle name="payment[cod]" label="Cash on delivery" :checked="$settings->get('payment.cod')" /><p class="text-sm text-muted">For automatic online payment, connect PayStation in <a class="link" href="{{ route('admin.connections.index') }}#paystation">Connections</a>.</p></div>
+            <div class="sm:col-span-2"><x-toggle name="payment[cod]" label="Cash on delivery" :checked="$settings->get('payment.cod')" /><p class="text-sm text-muted">Rocket, bank transfer, SSLCommerz and more are in <a class="link" href="{{ route('admin.payment-accounts.index') }}">Payment methods</a>.</p></div>
             <x-input name="payment[bkash_number]" label="bKash number" hint="Empty hides bKash. Customers send money and type the transaction ID, and you check it." :value="$settings->get('payment.bkash_number')" />
             <x-input name="payment[nagad_number]" label="Nagad number" hint="Empty hides Nagad" :value="$settings->get('payment.nagad_number')" />
         </section>

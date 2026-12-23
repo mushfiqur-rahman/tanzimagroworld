@@ -188,7 +188,7 @@ The owner does this in **Admin > Shop > Connections**. No code and no `.env` cha
 
 | Service | What it does | Good to know |
 | --- | --- | --- |
-| PayStation | Customers pay with bKash, Nagad or a card, and the order is marked as paid by itself | Start in **Test** mode, which only staff can see. Send the IPN URL from the page to PayStation. Then enter the live keys and choose **Live**. |
+| SSLCommerz, PayStation, aamarPay, shurjoPay, bKash | Customers pay online, and the order is marked as paid by itself | One is enough. Start in **Test** mode, which only staff can see. If the page shows an IPN URL, send it to the company. Then enter the live keys and choose **Live**. |
 | BD Courier | Shows on an order how many parcels this phone number received or sent back | It only informs, it never blocks an order. The free plan has a daily limit, so an answer is used again for 24 hours. |
 | Facebook ads | Reports visits and sales from the browser and from the server | Visitors are asked first. Without a yes, nothing is sent. |
 | SMS and Google | Sign-in by mobile code or Google account | See below. |
@@ -196,6 +196,12 @@ The owner does this in **Admin > Shop > Connections**. No code and no `.env` cha
 If a service stops working, its box shows **Problem** and the reason. The privacy page names the services that are on.
 
 Keys are stored encrypted with `APP_KEY` from `.env`. If that key changes, type the service keys in again. To add another service, add a case to `app/Enums/Service.php` and a class in `app/Services` that uses its keys.
+
+### Other ways to pay
+
+**Admin > Shop > Payment methods** shows every way to pay in one place. With **New payment method** the owner adds Rocket, Upay, a bank account or anything else: customers send the money, type the transaction ID, and staff check that it came.
+
+Every payment company has its own rules, so a company that is not in the list needs a developer once. Copy a class in `app/Services/Payments`, then add a case to `app/Enums/Service.php` and `app/Enums/PaymentMethod.php`. Checkout, the admin and the safety checks need no change, and `PaymentTest` checks the new company once you add it there.
 
 ## Sign-in by mobile code and Google
 

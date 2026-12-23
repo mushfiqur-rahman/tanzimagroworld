@@ -32,7 +32,7 @@
                 <form method="post" action="{{ route('admin.orders.payment', $order) }}" class="panel grid gap-4 sm:grid-cols-3">
                     @csrf @method('put')
                     <h2 class="font-semibold sm:col-span-3">Payment</h2>
-                    <x-select name="payment_method" label="Method" :options="collect(PaymentMethod::cases())->mapWithKeys(fn ($m) => [$m->value => $m->label()])" :value="$order->payment_method" required />
+                    <x-select name="payment_method" label="Method" :options="collect(PaymentMethod::cases())->mapWithKeys(fn ($m) => [$m->value => $m === $order->payment_method ? $order->paymentLabel() : $m->label()])" :value="$order->payment_method" required />
                     <x-select name="payment_status" label="Status" :options="collect(PaymentStatus::cases())->mapWithKeys(fn ($m) => [$m->value => $m->label()])" :value="$order->payment_status" required />
                     <x-input name="payment_ref" label="Transaction ID" :value="$order->payment_ref" maxlength="60" />
                     <x-input name="paid_amount" type="number" min="0" max="{{ $order->total }}" label="Received (taka)" :value="$order->paid_amount" required />
@@ -42,8 +42,8 @@
                 @if ($order->payments->isNotEmpty())
                     <section class="panel">
                         <h2 class="font-semibold">Online payments</h2>
-                        <ul class="mt-2 divide-y divide-line text-sm">@foreach ($order->payments as $p)<li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ $p->created_at->format('j M, g:i A') }}, {{ taka($p->amount) }}@if ($p->is_test) <b class="text-danger">Test</b>@endif</span><span class="text-muted">{{ $p->paid_at ? 'Paid with '.($p->method ?: 'PayStation').', '.$p->trx_id : 'Not paid' }}</span></li>@endforeach</ul>
-                        @if ($order->payments->contains('paid_at', null))<form method="post" action="{{ route('admin.orders.payment-check', $order) }}" class="mt-3">@csrf<button class="btn btn-outline btn-small">Ask PayStation again</button></form>@endif
+                        <ul class="mt-2 divide-y divide-line text-sm">@foreach ($order->payments as $p)<li class="flex flex-wrap justify-between gap-2 py-2"><span>{{ $p->created_at->format('j M, g:i A') }}, {{ taka($p->amount) }}, {{ $p->gateway->label() }}@if ($p->is_test) <b class="text-danger">Test</b>@endif</span><span class="text-muted">{{ $p->paid_at ? 'Paid with '.($p->method ?: $p->gateway->label()).', '.$p->trx_id : 'Not paid' }}</span></li>@endforeach</ul>
+                        @if ($order->payments->contains('paid_at', null))<form method="post" action="{{ route('admin.orders.payment-check', $order) }}" class="mt-3">@csrf<button class="btn btn-outline btn-small">Ask the payment company again</button></form>@endif
                     </section>
                 @endif
             @endcan

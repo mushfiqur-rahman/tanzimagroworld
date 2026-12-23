@@ -82,6 +82,9 @@ class OrderController extends Controller
             'refund_amount' => ['required', 'integer', 'min:0', 'lte:paid_amount'],
             'payment_ref' => ['nullable', 'string', 'max:60'],
         ]);
+        if ($order->payment_method->value !== $data['payment_method']) {
+            $order->payment_name = null;
+        }
         $order->update($data);
         ActivityLog::record('order.payment', $order->number, $data);
 
@@ -96,10 +99,10 @@ class OrderController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->with('error', 'PayStation gave no answer. Please try again later.');
+            return back()->with('error', 'The payment company gave no answer. Please try again later.');
         }
 
-        return back()->with($paid ? 'success' : 'error', $paid ? 'PayStation confirms the payment.' : 'PayStation has no new payment for this order.');
+        return back()->with($paid ? 'success' : 'error', $paid ? 'The payment company confirms the payment.' : 'The payment company has no new payment for this order.');
     }
 
     public function shipping(Request $request, Order $order): RedirectResponse
@@ -135,7 +138,7 @@ class OrderController extends Controller
         $rows = $query->lazy()->map(fn (Order $o) => [
             $o->number, $o->created_at->format('Y-m-d H:i'), $o->status->label(), $o->name, $o->phone, $o->address,
             $o->items->map(fn ($i) => "{$i->product_name} {$i->variant_label} x {$i->qty}")->implode('; '),
-            $o->subtotal, $o->delivery_fee, $o->discount, $o->total, $o->payment_method->label(), $o->payment_status->label(),
+            $o->subtotal, $o->delivery_fee, $o->discount, $o->total, $o->paymentLabel(), $o->payment_status->label(),
             $o->amountDue(), $o->courier, $o->tracking_no,
         ]);
 
