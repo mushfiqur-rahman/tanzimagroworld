@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ProductVariant;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ShopSettings;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -105,5 +106,9 @@ class AdminAccessTest extends TestCase
     {
         $this->artisan('shop:owner', ['email' => 'Owner@Example.com', '--name' => 'Boss'])->expectsOutputToContain('/reset-password/')->assertSuccessful();
         $this->assertSame(Role::OWNER, User::query()->where('email', 'owner@example.com')->sole()->role);
+        $this->assertSame('owner@example.com', app(ShopSettings::class)->get('contact.email'), 'The first owner gets the order alerts.');
+
+        $this->artisan('shop:owner', ['email' => 'second@example.com'])->assertSuccessful();
+        $this->assertSame('owner@example.com', app(ShopSettings::class)->get('contact.email'), 'An address that is already set stays.');
     }
 }

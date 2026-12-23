@@ -46,7 +46,7 @@ class ProductController extends Controller
         $product = $save->handle(new Product, $request->validated());
         ActivityLog::record('product.create', $product->name);
 
-        return redirect()->route('admin.products.edit', $product)->with('success', 'Product created. You can add photos now.');
+        return redirect()->route('admin.products.edit', $product)->with('success', 'Product created.');
     }
 
     public function edit(Product $product): View
@@ -61,6 +61,9 @@ class ProductController extends Controller
         $save->handle($product, $request->validated());
         $after = $prices();
         ActivityLog::record('product.update', $product->name, $before === $after ? [] : ['old_prices' => $before, 'new_prices' => $after]);
+        if ($request->hasFile('images')) {
+            ActivityLog::record('product.images', $product->name);
+        }
 
         return redirect()->route('admin.products.edit', $product)->with('success', 'Product saved.');
     }

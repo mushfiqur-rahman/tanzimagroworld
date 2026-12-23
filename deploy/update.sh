@@ -7,7 +7,6 @@ set -Eeuo pipefail
 say() { printf '\n%s\n' "$*"; }
 stop() { say "Stopped: $*" >&2; exit 1; }
 setting() { sed -n "s/^$1=//p" .env | tail -n 1 | tr -d "\"'\r"; }
-new_enough() { command -v php >/dev/null && php -r 'exit(PHP_VERSION_ID >= 80401 ? 0 : 1);'; }
 
 # If an update fails, the shop goes back to the code that worked.
 go_back() {
@@ -20,8 +19,12 @@ go_back() {
     stop "the shop still shows the maintenance page. Read the errors above."
 }
 
+# Hostinger does not let PHP start other programs (proc_open), and Composer needs that for its scripts.
+# So Composer only downloads, and the two things its scripts would do follow here.
 install() {
-    "$(command -v composer2 || command -v composer)" install --no-dev --optimize-autoloader --no-interaction
+    "$(command -v composer2 || command -v composer)" install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts &&
+        rm -f bootstrap/cache/{config,packages,services}.php &&
+        php artisan package:discover
 }
 
 main() {
@@ -33,15 +36,9 @@ main() {
         flock -n 9 || stop "another update is running."
     fi
 
-    # Hosting companies often keep newer PHP versions here, while "php" is an old one.
-    if ! new_enough; then
-        for dir in /opt/alt/php85/usr/bin /opt/alt/php84/usr/bin; do
-            if [ -x "$dir/php" ]; then PATH="$dir:$PATH"; break; fi
-        done
-    fi
-    new_enough || stop "the shop needs PHP 8.4.1 or newer."
+    . deploy/php.sh
 
-    [ -f .env ] || stop "there is no .env file. Copy .env.hostinger.example to .env and fill it in."
+    [ -f .env ] || stop "there is no .env file. Run this first: bash deploy/setup.sh"
     [ "$(setting APP_ENV)" = production ] || stop "write APP_ENV=production in .env."
     [ "$(setting APP_DEBUG)" = false ] || stop "write APP_DEBUG=false in .env. Otherwise errors show passwords to visitors."
     chmod 600 .env

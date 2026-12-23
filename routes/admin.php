@@ -54,7 +54,6 @@ Route::middleware($can(Permission::ViewOrders))->group(function () {
 
 Route::middleware($can(Permission::ManageProducts))->group(function () {
     Route::resource('products', ProductController::class)->except(['index', 'show']);
-    Route::post('/products/{product}/images', [ProductImageController::class, 'store'])->name('products.images.store');
     Route::delete('/products/{product}/images/{image}', [ProductImageController::class, 'destroy'])->name('products.images.destroy');
     Route::post('/products/{product}/images/{image}/main', [ProductImageController::class, 'main'])->name('products.images.main');
     Route::resource('categories', CategoryController::class)->except('show');

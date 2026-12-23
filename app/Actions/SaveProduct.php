@@ -8,16 +8,16 @@ use App\Services\Inventory;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
-/** Saves a product together with its sizes. */
+/** Saves a product together with its sizes and new photos. */
 class SaveProduct
 {
-    public function __construct(private readonly Inventory $inventory) {}
+    public function __construct(private readonly Inventory $inventory, private readonly AddProductPhotos $photos) {}
 
     /** @param  array<string, mixed>  $data  Validated by ProductRequest. */
     public function handle(Product $product, array $data): Product
     {
         return DB::transaction(function () use ($product, $data) {
-            $product->fill(Arr::except($data, ['variants', 'default_variant']))->save();
+            $product->fill(Arr::except($data, ['variants', 'default_variant', 'images']))->save();
 
             $kept = [];
             foreach (array_values($data['variants']) as $i => $row) {
@@ -37,6 +37,8 @@ class SaveProduct
             }
             // Old orders keep their own copy of the name and price.
             $product->variants()->whereNotIn('id', $kept)->get()->each(fn (ProductVariant $v) => $v->delete());
+
+            $this->photos->handle($product, $data['images'] ?? []);
 
             return $product;
         });
