@@ -10,9 +10,9 @@
         </div>
         @if ($canPay)
             <div class="panel mt-4 text-center">
-                <p>{{ __('Pay :amount now with bKash, Nagad or a card.', ['amount' => taka($order->amountDue())]) }}</p>
+                <p>{{ __('To pay online now: :amount', ['amount' => taka($order->amountDue())]) }}</p>
                 <a class="btn btn-primary mt-3 w-full text-lg sm:w-auto sm:px-12" href="{{ route('pay.start', $order) }}" @if (session('pay_now')) data-pay-now @endif><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('Pay now') }}</a>
-                <p class="mt-2 text-sm text-muted">{{ session('pay_now') ? __('Taking you to PayStation...') : __('You pay on the page of PayStation, our payment company.') }}</p>
+                <p class="mt-2 text-sm text-muted">{{ session('pay_now') ? __('Taking you to :company...', ['company' => $order->payment_method->company()]) : __('You pay on the page of :company.', ['company' => $order->payment_method->company()]) }}</p>
             </div>
         @elseif ($order->payment_status === App\Enums\PaymentStatus::Paid)
             <p class="panel mt-4 text-center font-medium text-green-800"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ __('Paid: :amount', ['amount' => taka($order->paid_amount)]) }}</p>

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\ManualOrderRequest;
 use App\Models\ActivityLog;
 use App\Models\Product;
 use App\Services\OrderMailer;
+use App\Services\PaymentOptions;
 use App\Support\Geo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -20,7 +21,7 @@ class ManualOrderController extends Controller
             'geo' => $geo,
             'products' => Product::query()->visible()->with('activeVariants')->orderBy('sort')->get(),
             'sources' => ManualOrderRequest::SOURCES,
-            'methods' => ManualOrderRequest::methods(),
+            'methods' => app(PaymentOptions::class)->forStaff(),
         ]);
     }
 

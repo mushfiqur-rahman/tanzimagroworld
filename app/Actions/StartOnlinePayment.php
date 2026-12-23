@@ -4,13 +4,13 @@ namespace App\Actions;
 
 use App\Models\Order;
 use App\Models\Payment;
-use App\Services\PayStation;
+use App\Services\PaymentOptions;
 use Illuminate\Support\Str;
 
 /** Opens a payment for what is still due on an order. The amount comes from the database. */
 class StartOnlinePayment
 {
-    public function __construct(private readonly PayStation $payStation, private readonly ConfirmOnlinePayment $confirm) {}
+    public function __construct(private readonly PaymentOptions $options, private readonly ConfirmOnlinePayment $confirm) {}
 
     /** @return string|null Where the customer pays. Null when an earlier try turns out to be paid already. */
     public function handle(Order $order): ?string
@@ -21,13 +21,15 @@ class StartOnlinePayment
                 return null;
             }
         }
+        $service = $order->payment_method->service();
         $payment = Payment::query()->create([
             'order_id' => $order->id,
+            'gateway' => $service,
             'invoice' => $order->number.Str::upper(Str::random(8)),
             'amount' => $order->amountDue(),
-            'is_test' => $this->payStation->isTest(),
+            'is_test' => $this->options->isTest($service),
         ]);
 
-        return $this->payStation->open($payment);
+        return $payment->company()->open($payment);
     }
 }

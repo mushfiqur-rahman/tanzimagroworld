@@ -44,7 +44,7 @@ class OrderReceived extends Notification implements ShouldQueue
         }
 
         return $mail
-            ->line(__('Total').': '.taka($order->total).' ('.$order->payment_method->label().')')
+            ->line(__('Total').': '.taka($order->total).' ('.$order->paymentLabel().')')
             ->line(__('We will call you to confirm before sending.'))
             ->action(__('Track order'), route('track'))
             ->line(__('To track it, use this order number and the phone number you ordered with.'));

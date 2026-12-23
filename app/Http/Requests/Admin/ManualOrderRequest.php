@@ -3,9 +3,9 @@
 namespace App\Http\Requests\Admin;
 
 use App\Actions\OrderDetails;
-use App\Enums\PaymentMethod;
 use App\Http\Requests\AddressRules;
 use App\Models\ProductVariant;
+use App\Services\PaymentOptions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,14 +16,8 @@ class ManualOrderRequest extends FormRequest
 
     public const SOURCES = ['phone' => 'Phone call', 'facebook' => 'Facebook', 'whatsapp' => 'WhatsApp', 'shop' => 'In person'];
 
-    /** @return list<PaymentMethod> Not PayStation: only the customer's own browser can open that payment. */
-    public static function methods(): array
-    {
-        return [PaymentMethod::Cod, PaymentMethod::Bkash, PaymentMethod::Nagad];
-    }
-
     /** @return array<string, array<int, mixed>> */
-    public function rules(): array
+    public function rules(PaymentOptions $options): array
     {
         return $this->addressRules() + [
             'email' => ['nullable', 'string', 'email', 'max:255'],
@@ -31,7 +25,7 @@ class ManualOrderRequest extends FormRequest
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.variant_id' => ['required', 'integer', 'distinct', 'exists:product_variants,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:'.ProductVariant::MAX_QTY],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)->only(self::methods())],
+            'payment_method' => ['required', 'string', Rule::in(array_column($options->forStaff(), 'value'))],
             'payment_ref' => ['nullable', 'string', 'max:60'],
             'coupon' => ['nullable', 'string', 'max:30'],
             'admin_note' => ['nullable', 'string', 'max:1000'],
@@ -46,13 +40,16 @@ class ManualOrderRequest extends FormRequest
 
     public function details(): OrderDetails
     {
+        $option = collect(app(PaymentOptions::class)->forStaff())->firstOrFail('value', $this->validated('payment_method'));
+
         return new OrderDetails(
             name: $this->validated('name'),
             phone: $this->validated('phone'),
             districtId: (int) $this->validated('district_id'),
             upazilaId: (int) $this->validated('upazila_id'),
             addressLine: $this->validated('line'),
-            paymentMethod: PaymentMethod::from($this->validated('payment_method')),
+            paymentMethod: $option->method,
+            paymentName: $option->label,
             paymentRef: $this->validated('payment_ref'),
             couponCode: $this->validated('coupon'),
             adminNote: $this->validated('admin_note'),

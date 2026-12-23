@@ -1,6 +1,6 @@
 <x-layouts.account :title="__('Order :number', ['number' => $order->number])">
     <div class="mb-4 flex flex-wrap gap-2">
-        @if ($order->canBePaidOnline() && app(App\Services\PayStation::class)->isOffered())<a class="btn btn-primary btn-small" href="{{ route('pay.start', $order) }}"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('Pay now') }}</a>@endif
+        @if ($order->canBePaidOnline() && app(App\Services\PaymentOptions::class)->isOffered($order->payment_method->service()))<a class="btn btn-primary btn-small" href="{{ route('pay.start', $order) }}"><i class="fa-solid fa-lock" aria-hidden="true"></i>{{ __('Pay now') }}</a>@endif
         <a class="btn btn-outline btn-small" href="{{ route('account.orders.invoice', $order) }}" target="_blank"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>{{ __('Invoice') }}</a>
         <form method="post" action="{{ route('account.orders.reorder', $order) }}">@csrf<button class="btn btn-outline btn-small"><i class="fa-solid fa-rotate" aria-hidden="true"></i>{{ __('Order again') }}</button></form>
         @if ($order->canBeCancelledByCustomer())
@@ -13,7 +13,7 @@
             @if ($order->tracking_no)<p class="mt-4 rounded-lg bg-green-50 p-3 text-sm">{{ __('Courier') }}: {{ $order->courier }}. {{ __('Tracking number') }}: <b>{{ $order->tracking_no }}</b></p>@endif
         </section>
         <div class="space-y-4">
-            <section class="panel"><x-order-items :$order /><p class="mt-3 text-sm text-muted">{{ $order->payment_method->label() }}, {{ $order->payment_status->label() }}</p></section>
+            <section class="panel"><x-order-items :$order /><p class="mt-3 text-sm text-muted">{{ $order->paymentLabel() }}, {{ $order->payment_status->label() }}</p></section>
             <section class="panel"><h2 class="mb-1 font-semibold">{{ __('Deliver to') }}</h2><p>{{ $order->name }}, {{ num($order->phone) }}</p><p class="text-muted">{{ $order->address }}</p></section>
             @if ($order->returnRequest)
                 <section class="panel">

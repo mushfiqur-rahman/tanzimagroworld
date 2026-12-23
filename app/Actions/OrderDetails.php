@@ -15,6 +15,8 @@ final readonly class OrderDetails
         public string $addressLine,
         public PaymentMethod $paymentMethod = PaymentMethod::Cod,
         public ?string $paymentRef = null,
+        /** The name shown at checkout. */
+        public ?string $paymentName = null,
         public ?string $couponCode = null,
         public ?string $customerNote = null,
         public ?string $adminNote = null,

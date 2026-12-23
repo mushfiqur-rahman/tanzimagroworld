@@ -74,6 +74,7 @@ class PlaceOrder
                 'discount' => $discount,
                 'total' => $subtotal + $fee - $discount,
                 'payment_method' => $details->paymentMethod,
+                'payment_name' => $details->paymentName,
                 'payment_ref' => $details->paymentRef,
                 'customer_note' => $details->customerNote,
                 'admin_note' => $details->adminNote,

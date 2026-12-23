@@ -39,7 +39,8 @@ Route::post('/checkout/quote', [CheckoutController::class, 'quote'])->middleware
 Route::get('/order-received', [CheckoutController::class, 'received'])->name('checkout.received');
 
 Route::get('/pay/{order}', [PaymentController::class, 'start'])->middleware('throttle:pay')->name('pay.start');
-Route::match(['get', 'post'], '/pay/return/{payment}', [PaymentController::class, 'back'])->middleware('throttle:pay')->name('pay.return');
+Route::get('/pay/return/{payment}', [PaymentController::class, 'back'])->middleware('throttle:pay')->name('pay.return');
+Route::post('/pay/return/{payment}', [PaymentController::class, 'posted'])->withoutMiddleware('web')->where('payment', '[A-Za-z0-9]+');
 Route::post('/pay/notify', [PaymentController::class, 'notify'])->middleware('throttle:pay-notify')->name('pay.notify');
 
 Route::get('/track', [TrackingController::class, 'create'])->name('track');

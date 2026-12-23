@@ -78,9 +78,15 @@ class Order extends Model
         return $this->payment_status === PaymentStatus::Unpaid ? $this->total - $this->paid_amount : 0;
     }
 
+    /** The name the customer saw at checkout. */
+    public function paymentLabel(): string
+    {
+        return $this->payment_name ?? $this->payment_method->label();
+    }
+
     public function canBePaidOnline(): bool
     {
-        return $this->payment_method === PaymentMethod::PayStation && $this->amountDue() > 0
+        return $this->payment_method->isOnline() && $this->amountDue() > 0
             && ! in_array($this->status->value, OrderStatus::lost(), true);
     }
 

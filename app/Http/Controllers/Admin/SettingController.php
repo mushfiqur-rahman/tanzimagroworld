@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\PaymentAccount;
 use App\Rules\BangladeshiMobile;
 use App\Services\ShopSettings;
 use Illuminate\Http\RedirectResponse;
@@ -61,7 +62,7 @@ class SettingController extends Controller
         $data['signin'] = array_map(intval(...), $data['signin']);
         $data['payment']['cod'] = (bool) $data['payment']['cod'];
         $data['announcement']['active'] = (bool) $data['announcement']['active'];
-        if (! $data['payment']['cod'] && blank($data['payment']['bkash_number']) && blank($data['payment']['nagad_number'])) {
+        if (! $data['payment']['cod'] && blank($data['payment']['bkash_number']) && blank($data['payment']['nagad_number']) && ! PaymentAccount::query()->active()->exists()) {
             return back()->withInput()->withErrors(['payment.cod' => 'Keep at least one way to pay switched on.']);
         }
 
