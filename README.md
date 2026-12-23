@@ -2,6 +2,107 @@
 
 Online shop with a customer panel and an admin, built with Laravel 13 and Tailwind CSS.
 
+# Everyday guide
+
+- [Where the code is](#where-the-code-is)
+- [Change the code and put it live](#change-the-code-and-put-it-live)
+- [Give the shop owner an admin login](#give-the-shop-owner-an-admin-login)
+- [Add or change product photos](#add-or-change-product-photos)
+- [Start again with an empty shop](#start-again-with-an-empty-shop)
+
+## Where the code is
+
+| Place | What it is for |
+| --- | --- |
+| Your computer | You change the code here |
+| GitHub, branch `master` | The copy that the live shop takes its updates from |
+| Hosting, folder `domains/tanzimagroworld.com/shop` | The live shop. Do not edit files here |
+
+Products, orders, photos and passwords are not in the code. The live shop and your computer each have their own.
+
+## Change the code and put it live
+
+1. Change the code on your computer and look at it on http://localhost:8000.
+2. Run the tests and build the design. Both must finish without an error:
+
+   ```sh
+   php artisan test
+   npm run build
+   ```
+
+3. Look at the list of changed files. It must not show passwords, backups or zip files:
+
+   ```sh
+   git status
+   ```
+
+4. Send the change to GitHub:
+
+   ```sh
+   git add -A
+   git commit -m "Say what you changed"
+   git push origin master
+   ```
+
+5. Sign in to the server with the SSH command from **hPanel > Advanced > SSH Access**, then run:
+
+   ```sh
+   bash ~/domains/tanzimagroworld.com/shop/deploy/update.sh
+   ```
+
+6. Open the live shop and check your change.
+
+If the update fails, the shop goes back to the version that worked. Orders, photos and passwords stay as they are.
+
+## Give the shop owner an admin login
+
+1. Open **Admin > Shop > Staff**.
+2. Under **Add someone**, write the owner's name and email, choose the role **Owner**, and press **Add to staff**.
+3. Copy the link and send it to the owner yourself. It works once, for 60 minutes, and is shown only once.
+4. The owner opens the link, chooses a password, signs in and turns on two-step login.
+
+If the link is too old, the owner can press **Forgot your password?** on the sign-in page.
+
+An Owner can do everything, including removing other owners. For everybody else, choose a smaller role.
+
+## Add or change product photos
+
+1. Open **Admin > Catalogue > Products** and choose the product.
+2. Under **Photos**, choose one or more pictures: JPG, PNG or WebP, up to 10 MB each.
+3. Press **Save product**.
+4. Press **Make main** under the photo that customers should see first.
+5. To replace a photo, add the new one and then press **Delete** under the old one.
+
+## Start again with an empty shop
+
+> **Warning: this deletes everything in the database, for ever.** All orders, customers, products, reviews, settings and admin logins are lost. Never do this on the live shop after real orders have come in.
+
+**On your computer**, in the project folder:
+
+```sh
+php artisan migrate:fresh --seed
+php artisan shop:owner you@example.com --name="Your name"
+```
+
+The first line empties the database and puts the starting products and pages back. The second line prints a link where you choose a new admin password.
+
+**On the live shop**, only before it opens:
+
+1. Make a backup first: **hPanel > Databases > phpMyAdmin**, choose the shop's database, then press **Export**.
+2. Sign in to the server with SSH and run:
+
+   ```sh
+   cd ~/domains/tanzimagroworld.com/shop
+   php artisan migrate:fresh --seed
+   php artisan shop:owner you@example.com --name="Your name"
+   ```
+
+3. It asks if you are sure, because this is the live shop. Read the warning above again before you choose **Yes**.
+
+---
+
+# Setup and reference
+
 ## Set up on a new computer
 
 You need PHP 8.4.1 or newer, Composer, Node.js 22 or newer, and MySQL or MariaDB (XAMPP has it).
