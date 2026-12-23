@@ -25,7 +25,7 @@ class ContentSeeder extends Seeder
                 ['title' => 'Raw honey from the Sundarbans', 'subtitle' => 'Straight from the honey collectors, never boiled, no syrup', 'button_text' => 'See honey', 'url' => '/category/honey', 'art' => 'jar', 'placement' => 'hero'],
                 ['title' => 'Wood-pressed mustard oil', 'subtitle' => 'As sharp and fragrant as it used to be', 'button_text' => 'See mustard oil', 'url' => '/category/mustard-oil', 'art' => 'bottle', 'placement' => 'hero'],
                 ['title' => 'Himsagar mango from Satkhira', 'subtitle' => 'No carbide or formalin', 'button_text' => 'See mango', 'url' => '/category/mango', 'art' => 'mango', 'placement' => 'side'],
-                ['title' => 'Fresh chui jhal', 'subtitle' => 'The real taste of Khulna and Satkhira in your meat', 'button_text' => 'See chui jhal', 'url' => '/category/chui-jhal', 'art' => 'stem', 'placement' => 'side'],
+                ['title' => 'Fresh chui jhal', 'subtitle' => 'The real taste of Khulna and Satkhira in your meat', 'button_text' => 'See chui jhal', 'url' => '/category/chui-jhal', 'art' => 'stem', 'placement' => 'wide'],
             ] as $sort => $banner) {
                 Banner::query()->create($banner + ['sort' => $sort]);
             }

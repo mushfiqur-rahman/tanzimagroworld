@@ -21,13 +21,15 @@ class HomeController extends Controller
         return view('store.home', [
             'heroBanners' => $banners->get('hero', collect()),
             'sideBanner' => $banners->get('side', collect())->first(),
+            'wideBanner' => $banners->get('wide', collect())->first(),
             'categories' => Category::query()->active()->get(),
-            'topSelling' => Product::query()->forCards()->bestSelling()->limit(6)->get(),
-            // One shelf per category, only for categories with enough to fill a row.
+            'topSelling' => Product::query()->forCards()->bestSelling()->limit(4)->get(),
+            // One row per category. One or two products look lost in a row, and "Just for you" shows them anyway.
             'shelves' => Category::query()->active()
-                ->with(['products' => fn ($q) => $q->forCards()->orderBy('sort')])
-                ->get()->filter(fn (Category $c) => $c->products->count() >= 3),
-            'allProducts' => Product::query()->forCards()->orderByDesc('is_featured')->orderBy('sort')->limit(12)->get(),
+                ->with(['products' => fn ($q) => $q->forCards()->orderBy('sort')->limit(12)])
+                ->get()->filter(fn (Category $c) => $c->products->count() >= 3)->values(),
+            'combos' => Product::query()->forCards()->where('is_combo', true)->orderBy('sort')->limit(12)->get(),
+            'forYou' => JustForYouController::products(1),
             'settings' => $settings,
             'testimonials' => Review::query()->approved()->whereHas('product', fn ($q) => $q->visible())
                 ->with(['user:id,name', 'product'])->latest()->latest('id')->limit(12)->get(),

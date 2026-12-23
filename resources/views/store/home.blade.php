@@ -11,15 +11,68 @@
                         <div class="h-full w-full">@include('store.partials.banner', ['side' => false, 'tag' => 'h2', 'eager' => $loop->first])</div>
                     @endforeach
                 </div>
-                @if ($heroBanners->count() > 1)
-                    <div class="absolute right-4 bottom-4 flex gap-2">
-                        <button type="button" data-move="-1" class="grid size-10 place-items-center rounded-full bg-white shadow" aria-label="{{ __('Previous') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-                        <button type="button" data-move="1" class="grid size-10 place-items-center rounded-full bg-white shadow" aria-label="{{ __('Next') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-                    </div>
-                @endif
+                <x-slider-dots class="absolute right-3 bottom-3 rounded-full bg-white/80 px-1 lg:right-auto lg:left-4" />
             </div>
         @endif
         @if ($sideBanner)<div class="h-72 lg:h-auto">@include('store.partials.banner', ['banner' => $sideBanner, 'side' => true, 'tag' => 'h2'])</div>@endif
+    </section>
+
+    <section class="wrap mt-8" aria-labelledby="cats">
+        <h2 id="cats" class="mb-5 text-center text-xl sm:text-2xl">{{ __('Featured categories') }}</h2>
+        <div class="flex items-center justify-center gap-2 sm:gap-4" data-slider>
+            <button type="button" data-move="-1" data-slider-buttons class="hidden size-10 shrink-0 place-items-center rounded-full bg-green-700 text-white hover:bg-green-800 sm:grid" aria-label="{{ __('Previous') }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <ul class="slider gap-4 lg:gap-8">
+                @foreach ($categories as $c)
+                    <li class="w-28 sm:w-36 xl:w-40"><a href="{{ route('category', $c) }}" class="group block text-center font-medium hover:text-green-800">
+                        <span class="block rounded-2xl border border-transparent bg-white p-4 group-hover:border-green-700"><x-art :name="$c->art ?? 'jar'" class="mx-auto aspect-square w-full" /></span>
+                        <span class="mt-2 block">{{ $c->localName() }}</span>
+                    </a></li>
+                @endforeach
+            </ul>
+            <button type="button" data-move="1" data-slider-buttons class="hidden size-10 shrink-0 place-items-center rounded-full bg-green-700 text-white hover:bg-green-800 sm:grid" aria-label="{{ __('Next') }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    @if ($topSelling->isNotEmpty())
+        <section class="wrap mt-12" aria-labelledby="top">
+            <h2 id="top" class="mb-6 text-center text-2xl sm:text-3xl">{{ __('Top selling products') }}</h2>
+            <div class="grid gap-3 sm:gap-4 lg:grid-cols-2 lg:gap-6">
+                @foreach ($topSelling as $product)<x-product-card-wide :$product />@endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- The combos come after the first category, the wide banner after the second. With fewer categories they follow the last one. --}}
+    @foreach ($shelves->take(1) as $shelf)@include('store.partials.shelf')@endforeach
+
+    @if ($combos->isNotEmpty())
+        <section class="wrap mt-12" aria-labelledby="combos">
+            <div class="rounded-2xl bg-honey-100 p-4 sm:p-8">
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="combos" class="flex items-center gap-3 text-xl sm:text-2xl"><span class="grid size-11 place-items-center rounded-lg bg-green-700 text-lg text-white"><i class="fa-solid fa-gift" aria-hidden="true"></i></span>{{ __('Combo deals') }}</h2>
+                    <a class="btn btn-primary" href="{{ route('products.index', ['show' => 'combos']) }}">{{ __('View all combos') }}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <x-product-slider :products="$combos" labelledby="combos" />
+            </div>
+        </section>
+    @endif
+
+    @foreach ($shelves->slice(1, 1) as $shelf)@include('store.partials.shelf')@endforeach
+
+    @if ($wideBanner)<div class="wrap mt-12"><div class="h-52 sm:h-64 xl:h-80 2xl:h-96">@include('store.partials.banner', ['banner' => $wideBanner, 'side' => false, 'tag' => 'h2'])</div></div>@endif
+
+    @foreach ($shelves->slice(2) as $shelf)@include('store.partials.shelf')@endforeach
+
+    @if ($forYou->isNotEmpty())
+        <section class="wrap mt-12" aria-labelledby="for-you">
+            <x-section-heading id="for-you" :title="__('Just for you')" :href="route('products.index')" :more="__('View all products')" />
+            <div @class(['grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4', 'xl:grid-cols-5' => $forYou->count() > 4])>@include('store.partials.just-for-you', ['products' => $forYou])</div>
+        </section>
+    @endif
+
+    <section class="wrap mt-16 max-w-3xl text-center">
+        <h1 class="text-2xl sm:text-3xl">{{ __('Pure honey, mango and mustard oil from Satkhira') }}</h1>
+        <p class="mt-3 leading-relaxed text-muted">{{ config('app.name') }}: {{ __('Raw Sundarban honey, chemical-free Himsagar mango from Satkhira, wood-pressed mustard oil and fresh chui jhal. Cash on delivery all over Bangladesh.') }}</p>
     </section>
 
     <section class="wrap mt-6">
@@ -34,45 +87,6 @@
             @endforeach
         </ul>
     </section>
-
-    <section class="wrap mt-12 max-w-3xl text-center">
-        <h1 class="text-2xl sm:text-3xl">{{ __('Pure honey, mango and mustard oil from Satkhira') }}</h1>
-        <p class="mt-3 leading-relaxed text-muted">{{ config('app.name') }}: {{ __('Raw Sundarban honey, chemical-free Himsagar mango from Satkhira, wood-pressed mustard oil and fresh chui jhal. Cash on delivery all over Bangladesh.') }}</p>
-    </section>
-
-    <section class="wrap mt-12" aria-labelledby="cats">
-        <h2 id="cats" class="mb-6 text-center text-2xl">{{ __('Shop by category') }}</h2>
-        <ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
-            @foreach ($categories as $c)
-                <li><a href="{{ route('category', $c) }}" class="block rounded-2xl bg-white p-4 text-center hover:bg-green-50">
-                    <x-art :name="$c->art ?? 'jar'" class="mx-auto h-28 sm:h-36" />
-                    <span class="mt-2 block font-semibold">{{ $c->localName() }}</span>
-                    @if ($c->blurb)<span class="text-sm text-muted">{{ $c->blurb }}</span>@endif
-                </a></li>
-            @endforeach
-        </ul>
-    </section>
-
-    <section class="wrap mt-12" aria-labelledby="top">
-        <h2 id="top" class="mb-6 text-center text-2xl">{{ __('Top selling products') }}</h2>
-        <div class="grid gap-3 sm:gap-4 lg:grid-cols-2 lg:gap-6">
-            @foreach ($topSelling as $product)<x-product-card-wide :$product />@endforeach
-        </div>
-    </section>
-
-    @foreach ($shelves as $shelf)
-        <section class="wrap mt-12" aria-labelledby="shelf-{{ $shelf->id }}">
-            <div class="mb-6 flex items-baseline justify-between"><h2 id="shelf-{{ $shelf->id }}" class="text-2xl">{{ $shelf->localName() }}</h2><a class="link" href="{{ route('category', $shelf) }}">{{ __('See all') }}</a></div>
-            <x-product-grid :products="$shelf->products->take(4)" />
-        </section>
-    @endforeach
-
-    @if ($allProducts->count() > $topSelling->count())
-        <section class="wrap mt-12" aria-labelledby="all">
-            <div class="mb-6 flex items-baseline justify-between"><h2 id="all" class="text-2xl">{{ __('All products') }}</h2><a class="link" href="{{ route('products.index') }}">{{ __('See all') }}</a></div>
-            <x-product-grid :products="$allProducts" />
-        </section>
-    @endif
 
     <section class="wrap mt-12 grid gap-6 lg:grid-cols-2">
         <div class="rounded-2xl bg-green-950 p-6 text-white sm:p-8">

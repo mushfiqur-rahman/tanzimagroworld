@@ -144,6 +144,17 @@
     .slider > * {
         @apply shrink-0 snap-start;
     }
+    /* The button is larger than the dot, so a finger can hit it. */
+    .slider-dot {
+        @apply grid size-7 place-items-center;
+        &::before {
+            content: '';
+            @apply size-2.5 rounded-full border border-green-700 bg-white transition-all;
+        }
+        &[aria-current='true']::before {
+            @apply w-5 bg-green-700;
+        }
+    }
 }
 
 @media print {

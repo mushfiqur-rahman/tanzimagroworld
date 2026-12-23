@@ -4,10 +4,10 @@
     <a href="{{ route('products.show', $product) }}" class="block" tabindex="-1" aria-hidden="true">
         <x-product-picture :$product class="aspect-square w-full" />
     </a>
-    <div class="absolute top-2 left-2 flex flex-col items-start gap-1">
-        @if ($variant->amountOff())<span class="tag bg-honey-400 text-ink">{{ __('Save :amount', ['amount' => taka($variant->amountOff())]) }}</span>@endif
+    <div class="absolute inset-x-2 top-2 flex flex-wrap items-start gap-1">
         @if ($product->is_combo)<span class="tag bg-green-950 text-white">{{ __('Combo') }}</span>@endif
         @if ($product->badge)<span class="tag bg-green-700 text-white">{{ $product->badge }}</span>@endif
+        @if ($variant->amountOff())<span class="tag ml-auto bg-honey-400 text-ink">{{ __('Save :amount', ['amount' => taka($variant->amountOff())]) }}</span>@endif
     </div>
     <div class="flex grow flex-col p-3">
         <h3 class="font-medium"><a href="{{ route('products.show', $product) }}" class="hover:text-green-800">{{ $product->localName() }}</a></h3>
@@ -20,7 +20,7 @@
             @csrf
             <input type="hidden" name="variant_id" value="{{ $variant->id }}">
             @if ($variant->inStock())
-                <button class="btn btn-primary w-full"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ __('Add to cart') }}</button>
+                <button class="btn btn-outline w-full px-2 text-sm whitespace-nowrap hover:bg-green-700 hover:text-white sm:text-base"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>{{ __('Add to cart') }}</button>
             @else
                 <button class="btn btn-outline w-full" disabled>{{ __('Out of stock') }}</button>
             @endif

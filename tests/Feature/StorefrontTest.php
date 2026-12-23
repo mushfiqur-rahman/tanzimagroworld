@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\ProductStatus;
+use App\Models\Banner;
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -113,6 +115,38 @@ class StorefrontTest extends TestCase
         $this->assertSame(2, substr_count($page->getContent(), 'Best selling'), 'Only products that were really sold carry the mark.');
 
         $this->post('/cart', ['variant_id' => $unsold->id, 'buy_now' => 1])->assertRedirect(route('checkout'));
+    }
+
+    public function test_the_home_page_never_hides_a_product(): void
+    {
+        $make = fn (string $name, Category $category, array $more = []) => ProductVariant::factory()
+            ->for(Product::factory()->for($category)->state(['name' => $name] + $more))->create();
+        [$honey, $mango] = [Category::factory()->create(), Category::factory()->create()];
+        $make('Only mango', $mango);
+        $make('Honey 1', $honey);
+
+        // A new shop with two products still shows both, but no rows that look empty.
+        $page = $this->get('/')->assertOk()->assertSeeInOrder(['Just for you', 'Only mango', 'Honey 1'])->assertDontSee('Combo deals')->assertDontSee('Load more');
+        $this->assertCount(0, $page->viewData('shelves'));
+
+        foreach (range(2, 10) as $n) {
+            $make("Honey {$n}", $honey);
+        }
+        $make('Family pack', $mango, ['is_combo' => true]);
+        $page = $this->get('/')->assertSee('Combo deals')->assertSee('Load more');
+        $this->assertSame([$honey->id], $page->viewData('shelves')->pluck('id')->all());
+
+        $names = fn (int $n) => $this->get("/just-for-you?page={$n}")->assertOk()->assertHeader('X-Robots-Tag', 'noindex')->viewData('products')->pluck('name');
+        $this->assertSame($page->viewData('forYou')->pluck('name')->all(), $names(1)->all());
+        $this->assertCount(12, $names(1)->merge($names(2))->unique());
+        $this->get('/just-for-you?page=2')->assertDontSee('Load more');
+    }
+
+    public function test_the_wide_banner_shows_only_when_there_is_one(): void
+    {
+        $this->assertNull($this->get('/')->viewData('wideBanner'));
+        Banner::query()->create(['title' => 'Winter offer', 'placement' => 'wide', 'sort' => 0, 'is_active' => true]);
+        $this->get('/')->assertOk()->assertSee('Winter offer');
     }
 
     public function test_what_people_type_is_shown_as_text(): void

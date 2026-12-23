@@ -8,6 +8,7 @@ Online shop with a customer panel and an admin, built with Laravel 13 and Tailwi
 - [Change the code and put it live](#change-the-code-and-put-it-live)
 - [Give the shop owner an admin login](#give-the-shop-owner-an-admin-login)
 - [Add or change product photos](#add-or-change-product-photos)
+- [Fill the home page](#fill-the-home-page)
 - [Start again with an empty shop](#start-again-with-an-empty-shop)
 
 ## Where the code is
@@ -72,6 +73,13 @@ An Owner can do everything, including removing other owners. For everybody else,
 3. Press **Save product**.
 4. Press **Make main** under the photo that customers should see first.
 5. To replace a photo, add the new one and then press **Delete** under the old one.
+
+## Fill the home page
+
+- **A row for a category** appears by itself when the category has 3 products or more.
+- **Combo deals** appears when a product has **This is a combo** switched on.
+- **The wide banner** appears when a banner has the place **Wide banner between the products**. Set it in **Admin > Website > Banners**.
+- **Just for you** always shows every product. **Show first on the home page** in the product form puts a product at the front.
 
 ## Start again with an empty shop
 

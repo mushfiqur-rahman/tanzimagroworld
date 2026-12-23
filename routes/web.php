@@ -7,6 +7,7 @@ use App\Http\Controllers\Store\CatalogController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\FaqController;
 use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\JustForYouController;
 use App\Http\Controllers\Store\LocaleController;
 use App\Http\Controllers\Store\PageController;
 use App\Http\Controllers\Store\ProductController;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 // The storefront. No login needed. See account.php and admin.php for the rest.
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/just-for-you', JustForYouController::class)->name('just-for-you');
 
 Route::get('/products', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/category/{category}', [CatalogController::class, 'category'])->name('category');
