@@ -7,6 +7,8 @@ For Hostinger's Business web hosting plan (now also sold as "Unlimited"). It tak
 - The form that shows "Output directory: dist" and a long list of empty "Environment variables". It is for Node.js apps, and this shop is a PHP website. Leave it without deploying.
 - **Advanced > Git.** It puts the whole project in the public folder and deletes every file that is not in GitHub, such as your passwords file and product photos.
 
+Hostinger blocks the PHP function `proc_open`, so its Git deployment stops with a Composer error. The commands below do not need that function. Leave it blocked.
+
 ## 1. Make an empty website
 
 In hPanel, open **Websites > Add website** and choose an empty **PHP/HTML** website for `tanzimagroworld.com`. Then open **Manage site** and:

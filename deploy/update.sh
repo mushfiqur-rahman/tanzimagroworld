@@ -19,8 +19,12 @@ go_back() {
     stop "the shop still shows the maintenance page. Read the errors above."
 }
 
+# Hostinger does not let PHP start other programs (proc_open), and Composer needs that for its scripts.
+# So Composer only downloads, and the two things its scripts would do follow here.
 install() {
-    "$(command -v composer2 || command -v composer)" install --no-dev --optimize-autoloader --no-interaction
+    "$(command -v composer2 || command -v composer)" install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts &&
+        rm -f bootstrap/cache/{config,packages,services}.php &&
+        php artisan package:discover
 }
 
 main() {
