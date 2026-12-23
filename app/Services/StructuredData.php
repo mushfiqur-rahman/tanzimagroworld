@@ -1,0 +1,149 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\DeliveryZone;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Review;
+use Illuminate\Support\Collection;
+
+/**
+ * Facts about the shop and its products in the schema.org format, for search
+ * engines and AI assistants. Only say here what the page itself also shows:
+ * Google penalises markup that visitors cannot see.
+ */
+class StructuredData
+{
+    public function __construct(private readonly ShopSettings $settings) {}
+
+    /** @return array<string, mixed> */
+    public function shop(): array
+    {
+        $contact = $this->settings->get('contact');
+        $ids = array_filter(['DBID' => $contact['dbid'], 'Trade licence' => $contact['trade_licence']]);
+
+        return $this->graph(
+            array_filter([
+                '@type' => 'OnlineStore',
+                '@id' => $this->shopId(),
+                'name' => config('app.name'),
+                'url' => url('/'),
+                'logo' => asset('logo.png'),
+                'image' => asset('share.jpg'),
+                'description' => __('Raw Sundarban honey, chemical-free Himsagar mango from Satkhira, wood-pressed mustard oil and fresh chui jhal. Cash on delivery all over Bangladesh.'),
+                'telephone' => '+88'.$contact['phone'],
+                'address' => ['@type' => 'PostalAddress', 'streetAddress' => $contact['address'], 'addressCountry' => 'BD'],
+                'areaServed' => ['@type' => 'Country', 'name' => 'Bangladesh'],
+                'contactPoint' => ['@type' => 'ContactPoint', 'telephone' => '+88'.$contact['phone'], 'contactType' => 'customer service', 'areaServed' => 'BD', 'availableLanguage' => ['bn', 'en']],
+                'sameAs' => array_values(array_filter([$contact['facebook']])),
+                'identifier' => array_map(fn ($name, $value) => ['@type' => 'PropertyValue', 'name' => $name, 'value' => $value], array_keys($ids), array_values($ids)),
+            ]),
+            ['@type' => 'WebSite', '@id' => url('/').'#website', 'name' => config('app.name'), 'url' => url('/'), 'inLanguage' => app()->getLocale(), 'publisher' => ['@id' => $this->shopId()]],
+        );
+    }
+
+    /**
+     * Sizes are variants of one product, each with its own price and address.
+     *
+     * @param  Collection<int, Review>  $reviews
+     * @return array<string, mixed>
+     */
+    public function product(Product $product, Collection $reviews, float $rating, int $reviewCount): array
+    {
+        $url = route('products.show', $product);
+        $images = $product->images->map(fn ($i) => url($i->url()))->all();
+        $description = $product->summary ?: $product->short;
+
+        return array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'ProductGroup',
+            '@id' => $url.'#product',
+            'productGroupID' => $product->slug,
+            'name' => $product->name,
+            'alternateName' => $product->name_bn,
+            'description' => $description,
+            'url' => $url,
+            'image' => $images,
+            'category' => $product->category->name,
+            'brand' => ['@type' => 'Brand', 'name' => config('app.name')],
+            'variesBy' => ['https://schema.org/size'],
+            'additionalProperty' => array_map(fn ($f) => ['@type' => 'PropertyValue', 'name' => $f['label'], 'value' => $f['value']], $product->facts ?? []),
+            'aggregateRating' => $reviewCount ? ['@type' => 'AggregateRating', 'ratingValue' => $rating, 'reviewCount' => $reviewCount] : null,
+            'review' => $reviews->take(5)->map(fn (Review $r) => [
+                '@type' => 'Review',
+                'author' => ['@type' => 'Person', 'name' => $r->user->name],
+                'datePublished' => $r->created_at->toDateString(),
+                'reviewBody' => $r->body,
+                'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $r->rating, 'bestRating' => 5],
+            ])->values()->all(),
+            'hasVariant' => $product->activeVariants->map(fn (ProductVariant $v) => array_filter([
+                '@type' => 'Product',
+                'sku' => $v->sku ?: $product->slug.'-'.$v->id,
+                'name' => "{$product->name}, {$v->label}",
+                'description' => $description,
+                'size' => $v->label,
+                'image' => $images,
+                'offers' => [
+                    '@type' => 'Offer',
+                    'url' => route('products.show', [$product, 'size' => $v->id]),
+                    'price' => $v->price,
+                    'priceCurrency' => 'BDT',
+                    'itemCondition' => 'https://schema.org/NewCondition',
+                    'availability' => 'https://schema.org/'.($v->inStock() ? 'InStock' : 'OutOfStock'),
+                    'seller' => ['@type' => 'Organization', '@id' => $this->shopId(), 'name' => config('app.name')],
+                    'shippingDetails' => $this->shipping($v->price),
+                ],
+            ]))->all(),
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, Product>  $products
+     * @return array<string, mixed>
+     */
+    public function productList(string $name, Collection $products): array
+    {
+        return [
+            '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name,
+            'itemListElement' => $products->values()->map(fn (Product $p, int $i) => [
+                '@type' => 'ListItem', 'position' => $i + 1, 'name' => $p->name, 'url' => route('products.show', $p),
+            ])->all(),
+        ];
+    }
+
+    /**
+     * @param  list<array{q: string, a: string}>  $items
+     * @return array<string, mixed>
+     */
+    public function questions(array $items): array
+    {
+        return [
+            '@context' => 'https://schema.org', '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn ($i) => ['@type' => 'Question', 'name' => $i['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']]], $items),
+        ];
+    }
+
+    /** Google knows no regions inside Bangladesh, so this is the most anyone pays. */
+    private function shipping(int $price): array
+    {
+        $fees = array_map(fn (DeliveryZone $zone) => $this->settings->deliveryFee($zone, $price), DeliveryZone::cases());
+
+        return [
+            '@type' => 'OfferShippingDetails',
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'BD'],
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'maxValue' => max($fees), 'currency' => 'BDT'],
+        ];
+    }
+
+    private function shopId(): string
+    {
+        return url('/').'#shop';
+    }
+
+    /** @return array<string, mixed> */
+    private function graph(array ...$things): array
+    {
+        return ['@context' => 'https://schema.org', '@graph' => $things];
+    }
+}

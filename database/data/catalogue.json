@@ -1,0 +1,404 @@
+{
+    "categories": [
+        {
+            "slug": "honey",
+            "name": "Pure honey",
+            "name_bn": "খাঁটি মধু",
+            "search_words": "honey, modhu, madhu, modu, modhoo, মধু",
+            "blurb": "Raw comb honey from the Sundarbans",
+            "intro": "Our honey comes straight from the honey collectors of the Sundarbans. It is raw honey cut from the comb, strained and put in jars. We do not boil it or add sugar syrup. Cash on delivery all over Bangladesh.",
+            "policy": "Delivery all over Bangladesh. We replace leaking or damaged jars.",
+            "faq": [
+                {
+                    "q": "How do I recognise pure honey?",
+                    "a": "Pure raw honey smells of flowers, can set in winter, and sinks in water instead of dissolving quickly. Honey mixed with sugar or syrup usually never sets."
+                },
+                {
+                    "q": "Do you deliver honey all over Bangladesh?",
+                    "a": "Yes. We seal each jar, pack it separately and send it anywhere in Bangladesh. You pay when you receive it."
+                }
+            ],
+            "art": "jar",
+            "sort": 0
+        },
+        {
+            "slug": "mango",
+            "name": "Mango",
+            "name_bn": "আম",
+            "search_words": "mango, aam, am, amm, আম",
+            "blurb": "Himsagar mango from Satkhira, in season",
+            "intro": "We send tree-ripened Himsagar mangoes from our own and trusted orchards in Satkhira. They are not ripened with carbide or any other chemical. We take orders in mango season, usually May to July, and send them in baskets or cartons all over Bangladesh.",
+            "policy": "Delivery all over Bangladesh. Send a photo of any spoiled mango and we refund its value.",
+            "faq": [
+                {
+                    "q": "When are Satkhira mangoes available?",
+                    "a": "Himsagar mangoes from Satkhira are usually available from late May to June or July. We do not take orders outside the season."
+                },
+                {
+                    "q": "Are the mangoes ripened with chemicals?",
+                    "a": "No. We pick and send mangoes that are ripe or nearly ripe on the tree. No carbide, ethephon or formalin is used."
+                }
+            ],
+            "art": "mango",
+            "sort": 1
+        },
+        {
+            "slug": "mustard-oil",
+            "name": "Mustard oil",
+            "name_bn": "সরিষার তেল",
+            "search_words": "oil, tel, tail, teil, shorisha, sorisha, sarisha, shorishar, sorishar, shorsher, sorser, ghani, তেল, সরিষা, সরিষার, সর্ষে, সরষে, ঘানি",
+            "blurb": "Pure oil from a wooden press",
+            "intro": "Our mustard oil is pressed slowly from local mustard seed in a wooden press, called a ghani. We add no palm oil, soybean oil, colour or scent, so the sharpness and smell stay real.",
+            "policy": "Delivery all over Bangladesh. We replace leaking bottles.",
+            "faq": [
+                {
+                    "q": "What is wood-pressed mustard oil?",
+                    "a": "It is mustard oil pressed slowly at low heat in a wooden press. It is sharper and smells stronger than machine-made oil, and it is not refined with chemicals."
+                }
+            ],
+            "art": "bottle",
+            "sort": 2
+        },
+        {
+            "slug": "chui-jhal",
+            "name": "Chui jhal",
+            "name_bn": "চুইঝাল",
+            "search_words": "chui, choi, chuijhal, choijhal, choi jhal, jhal, chuijhaal, চুই, চই, চইঝাল, চুই ঝাল, ঝাল",
+            "blurb": "Fresh chui jhal from Khulna and Satkhira",
+            "intro": "Chui jhal is the stem of a climbing plant from Khulna, Satkhira and Jashore. It gives meat and fish a hot taste and a sharp smell. We bring it fresh from the farmers and send it all over Bangladesh.",
+            "policy": "Delivery all over Bangladesh. We replace it if it arrives spoiled.",
+            "faq": [
+                {
+                    "q": "How do I cook chui jhal?",
+                    "a": "Cut the stem into small pieces and cook them with meat or fish, with the skin on. You can chew the cooked pieces."
+                }
+            ],
+            "art": "stem",
+            "sort": 3
+        }
+    ],
+    "products": [
+        {
+            "category": "honey",
+            "slug": "sundarban-honey",
+            "name": "Sundarban raw honey",
+            "name_bn": "সুন্দরবনের চাকের মধু",
+            "search_words": "sundarbon, sundorbon, shundorbon, khati, সুন্দরবন, খাঁটি",
+            "short": "Raw honey, never boiled",
+            "badge": "Most loved",
+            "summary": "Raw comb honey straight from the honey collectors of the Sundarbans. Not boiled and with no added sugar, only strained and put in jars. Cash on delivery all over Bangladesh.",
+            "origin": "Sundarbans, Satkhira and Khulna",
+            "facts": [
+                {
+                    "label": "Ingredients",
+                    "value": "100% raw honey"
+                },
+                {
+                    "label": "Source",
+                    "value": "Sundarbans, Satkhira and Khulna"
+                },
+                {
+                    "label": "Process",
+                    "value": "Strained only, not boiled"
+                },
+                {
+                    "label": "Shelf life",
+                    "value": "2 years if stored well"
+                },
+                {
+                    "label": "Storage",
+                    "value": "Room temperature, not in the fridge"
+                }
+            ],
+            "sections": [
+                {
+                    "q": "Where does this honey come from?",
+                    "a": "In the Sundarbans season, honey collectors cut honey from combs inside the forest. We buy it directly from them, strain it and put it in jars. There is no middleman."
+                },
+                {
+                    "q": "Has the honey gone bad if it sets?",
+                    "a": "No. Raw honey can set in the cold. This is natural for pure honey. Put the jar in warm water for a while and it turns liquid again."
+                }
+            ],
+            "faq": [
+                {
+                    "q": "Is there sugar in the honey?",
+                    "a": "No. We add no sugar, syrup or water."
+                }
+            ],
+            "art": "jar",
+            "sort": 0,
+            "variants": [
+                {
+                    "label": "250 g",
+                    "label_bn": "২৫০ গ্রাম",
+                    "price": 450,
+                    "compare_at": null,
+                    "is_default": false,
+                    "sort": 0
+                },
+                {
+                    "label": "500 g",
+                    "label_bn": "৫০০ গ্রাম",
+                    "price": 850,
+                    "compare_at": null,
+                    "is_default": true,
+                    "sort": 1
+                },
+                {
+                    "label": "1 kg",
+                    "label_bn": "১ কেজি",
+                    "price": 1650,
+                    "compare_at": 1750,
+                    "is_default": false,
+                    "sort": 2
+                }
+            ]
+        },
+        {
+            "category": "mango",
+            "slug": "himsagar-mango",
+            "name": "Satkhira Himsagar mango",
+            "name_bn": "সাতক্ষীরার হিমসাগর আম",
+            "search_words": "himsagor, himshagor, khirsapat, khirshapat, হিমসাগর, খিরসাপাত",
+            "short": "Tree-ripened, no chemicals",
+            "badge": "Seasonal",
+            "summary": "Tree-ripened Himsagar mangoes picked in the orchards of Satkhira. No carbide or other chemicals. Sent in season, May to July, in baskets or cartons. Cash on delivery all over Bangladesh.",
+            "origin": "Satkhira",
+            "facts": [
+                {
+                    "label": "Variety",
+                    "value": "Himsagar (Khirsapat)"
+                },
+                {
+                    "label": "Source",
+                    "value": "Satkhira"
+                },
+                {
+                    "label": "Ripening",
+                    "value": "On the tree, no chemicals"
+                },
+                {
+                    "label": "Season",
+                    "value": "Usually late May to July"
+                },
+                {
+                    "label": "Storage",
+                    "value": "Keep in open air. Once ripe, 3–4 days in the fridge"
+                },
+                {
+                    "label": "Packing",
+                    "value": "Ventilated basket or carton"
+                }
+            ],
+            "sections": [
+                {
+                    "q": "What is a Himsagar mango like?",
+                    "a": "Himsagar is one of the best-loved mangoes in Bangladesh. It has almost no fibre, a thin stone and yellow flesh that is very sweet and juicy. The skin can stay green even when it is ripe."
+                },
+                {
+                    "q": "What is different about Satkhira mangoes?",
+                    "a": "In the soil and weather of Satkhira, Himsagar ripens earlier than in other areas, so it is ready at the start of the season. We watch over the picking ourselves in orchards we know."
+                },
+                {
+                    "q": "How are the mangoes sent?",
+                    "a": "We pick and sort the mangoes, then pack them with straw or paper in baskets or cartons so they are not crushed on the way. They usually reach Dhaka in 1–2 days and other places in 2–3 days."
+                }
+            ],
+            "faq": [
+                {
+                    "q": "Are the mangoes ripened with chemicals?",
+                    "a": "No. We use no carbide, ethephon or formalin. The mangoes ripen by themselves on the way."
+                },
+                {
+                    "q": "What if I receive spoiled mangoes?",
+                    "a": "Send a photo of the spoiled mangoes within 24 hours of delivery and we refund their value."
+                },
+                {
+                    "q": "Can I order outside the season?",
+                    "a": "No. We send mangoes only in season. To hear when it starts, contact us on Facebook or WhatsApp."
+                }
+            ],
+            "art": "mango",
+            "sort": 1,
+            "variants": [
+                {
+                    "label": "5 kg",
+                    "label_bn": "৫ কেজি",
+                    "price": 850,
+                    "compare_at": null,
+                    "is_default": false,
+                    "sort": 0
+                },
+                {
+                    "label": "10 kg",
+                    "label_bn": "১০ কেজি",
+                    "price": 1600,
+                    "compare_at": 1700,
+                    "is_default": true,
+                    "sort": 1
+                },
+                {
+                    "label": "20 kg",
+                    "label_bn": "২০ কেজি",
+                    "price": 3100,
+                    "compare_at": 3400,
+                    "is_default": false,
+                    "sort": 2
+                }
+            ]
+        },
+        {
+            "category": "mustard-oil",
+            "slug": "mustard-oil",
+            "name": "Wood-pressed mustard oil",
+            "name_bn": "ঘানি ভাঙা খাঁটি সরিষার তেল",
+            "short": "Wooden press, cold pressed",
+            "badge": null,
+            "summary": "Pure oil from local mustard seed, cold pressed in a wooden press. Sharp smell, with no palm oil, soybean oil or colour added. For cooking, bhorta and pickles. Cash on delivery all over Bangladesh.",
+            "origin": "Satkhira",
+            "facts": [
+                {
+                    "label": "Ingredients",
+                    "value": "100% mustard seed, nothing else"
+                },
+                {
+                    "label": "Source",
+                    "value": "Satkhira"
+                },
+                {
+                    "label": "Method",
+                    "value": "Wooden press, cold pressed"
+                },
+                {
+                    "label": "Shelf life",
+                    "value": "6 months from the date it is made"
+                },
+                {
+                    "label": "Storage",
+                    "value": "Away from sunlight, with the cap closed"
+                },
+                {
+                    "label": "Packing",
+                    "value": "Food-grade bottle with a leak-proof seal"
+                }
+            ],
+            "sections": [
+                {
+                    "q": "How is this oil made?",
+                    "a": "Local mustard seed is dried in the sun and pressed slowly in a wooden press, so heat does not spoil the sharpness and smell. No palm or soybean oil is added."
+                },
+                {
+                    "q": "How do I recognise pure mustard oil?",
+                    "a": "Pure wood-pressed oil is dark gold and smells sharp enough to sting the eyes. In winter a little sediment can settle at the bottom of the bottle. This is normal."
+                }
+            ],
+            "faq": [
+                {
+                    "q": "Is the oil very sharp?",
+                    "a": "Yes, wood-pressed oil is sharper than the refined oil sold in shops. That is what people want for bhorta and pickles."
+                },
+                {
+                    "q": "Will the bottle leak on the way?",
+                    "a": "We seal every bottle and pack it in its own bag. If it leaks, send a photo and we will replace it."
+                }
+            ],
+            "art": "bottle",
+            "sort": 2,
+            "variants": [
+                {
+                    "label": "500 ml",
+                    "label_bn": "৫০০ মিলি",
+                    "price": 180,
+                    "compare_at": null,
+                    "is_default": false,
+                    "sort": 0
+                },
+                {
+                    "label": "1 litre",
+                    "label_bn": "১ লিটার",
+                    "price": 340,
+                    "compare_at": 360,
+                    "is_default": true,
+                    "sort": 1
+                },
+                {
+                    "label": "2 litre",
+                    "label_bn": "২ লিটার",
+                    "price": 660,
+                    "compare_at": 720,
+                    "is_default": false,
+                    "sort": 2
+                }
+            ]
+        },
+        {
+            "category": "chui-jhal",
+            "slug": "chui-jhal",
+            "name": "Fresh chui jhal",
+            "name_bn": "তাজা চুইঝাল",
+            "short": "Straight from the farmers",
+            "badge": "Regional special",
+            "summary": "Fresh chui jhal stems from farmers in Khulna and Satkhira. They give meat and fish a hot taste and a sharp smell, and keep for 1 month in the fridge. Cash on delivery all over Bangladesh.",
+            "origin": "Khulna and Satkhira",
+            "facts": [
+                {
+                    "label": "Source",
+                    "value": "Khulna and Satkhira"
+                },
+                {
+                    "label": "Part",
+                    "value": "Stem, with the skin on"
+                },
+                {
+                    "label": "Storage",
+                    "value": "Wrap in paper and keep in the fridge, 1 month"
+                }
+            ],
+            "sections": [
+                {
+                    "q": "What is chui jhal?",
+                    "a": "Chui jhal is the stem of a climbing plant used for cooking in Khulna, Satkhira and Jashore. It is hot like chilli, but the sharpness and smell are different."
+                },
+                {
+                    "q": "How much chui jhal should I use?",
+                    "a": "100–150 g is enough for 1 kg of meat. Add more if you like it hotter."
+                }
+            ],
+            "faq": [
+                {
+                    "q": "How long does chui jhal keep?",
+                    "a": "About 1 month in the fridge, wrapped in paper. It keeps longer if you cut it up and freeze it."
+                }
+            ],
+            "art": "stem",
+            "sort": 3,
+            "variants": [
+                {
+                    "label": "250 g",
+                    "label_bn": "২৫০ গ্রাম",
+                    "price": 220,
+                    "compare_at": null,
+                    "is_default": false,
+                    "sort": 0
+                },
+                {
+                    "label": "500 g",
+                    "label_bn": "৫০০ গ্রাম",
+                    "price": 420,
+                    "compare_at": null,
+                    "is_default": true,
+                    "sort": 1
+                },
+                {
+                    "label": "1 kg",
+                    "label_bn": "১ কেজি",
+                    "price": 800,
+                    "compare_at": 840,
+                    "is_default": false,
+                    "sort": 2
+                }
+            ]
+        }
+    ]
+}

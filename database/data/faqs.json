@@ -1,0 +1,10 @@
+[
+    {"topic": "ordering", "question": "How do I order?", "answer": "Choose a product and a size, add it to your cart and go to checkout. Give your name, mobile number and address. We call you to confirm, and then we send it."},
+    {"topic": "ordering", "question": "Can I cancel my order?", "answer": "Yes. If you have an account, you can cancel from My orders until we confirm the order. After that, please call us."},
+    {"topic": "delivery", "question": "Do you deliver outside Dhaka?", "answer": "Yes. We send products by courier all over Bangladesh. You see the delivery charge for your address at checkout before you order."},
+    {"topic": "returns", "question": "What if a product arrives broken, spoiled or wrong?", "answer": "Tell us within 24 hours of delivery and send photos. We check them, and then replace the product or refund its value."},
+    {"topic": "returns", "question": "How do I ask for a return?", "answer": "If you have an account, open the order in My orders and send a return request. Without an account, send the order number and photos on WhatsApp."},
+    {"topic": "products", "question": "Where do your products come from?", "answer": "Every product page says where the product comes from. We check the quality before we send it."},
+    {"topic": "account", "question": "What can I do with an account?", "answer": "You can see your orders, save addresses, keep a wishlist, ask for a return and review products you have received."},
+    {"topic": "account", "question": "I forgot my password. What now?", "answer": "On the sign-in page, choose \"Forgot your password?\" and give your email address. We email you a link to choose a new one."}
+]
