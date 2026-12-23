@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\MoneyKind;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\Expense;
+use App\Models\MoneyEntry;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
+use App\Models\StockMovement;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
@@ -66,6 +69,30 @@ class Reports
             ->whereNotNull('stock')->whereColumn('stock', '<=', 'low_stock')->orderBy('stock')->limit($limit)->get();
     }
 
+    /** @return array{value: int, low: int, out: int, uncounted: int} What the counted stock had cost, and how many sizes need attention. */
+    public function stockTotals(): array
+    {
+        $row = ProductVariant::query()->toBase()->selectRaw(
+            'coalesce(sum(case when stock > 0 then stock * coalesce(cost, 0) else 0 end), 0) as value,
+            coalesce(sum(case when stock <= low_stock then 1 else 0 end), 0) as low,
+            coalesce(sum(case when stock <= 0 then 1 else 0 end), 0) as sold_out,
+            coalesce(sum(case when stock is null then 1 else 0 end), 0) as uncounted'
+        )->first();
+
+        return ['value' => (int) $row->value, 'low' => (int) $row->low, 'out' => (int) $row->sold_out, 'uncounted' => (int) $row->uncounted];
+    }
+
+    /**
+     * @param  list<int>  $variants
+     * @return Collection<int, int> Size id => how many were ordered in the last 30 days.
+     */
+    public function soldLately(array $variants): Collection
+    {
+        return OrderItem::query()->whereIn('variant_id', $variants)
+            ->whereHas('order', fn ($q) => $q->sales()->where('created_at', '>=', now()->subDays(30)))
+            ->selectRaw('variant_id, sum(qty) as qty')->groupBy('variant_id')->toBase()->pluck('qty', 'variant_id')->map(fn ($n) => (int) $n);
+    }
+
     public function expenses(CarbonInterface $from, CarbonInterface $to): int
     {
         return (int) Expense::query()->between($from, $to)->sum('amount');
@@ -80,7 +107,8 @@ class Reports
     }
 
     /**
-     * Profit over orders delivered in the period.
+     * Profit over orders delivered in the period. Buying goods is not a cost here: they
+     * count when they are sold or lost. What was paid and received is in Cashbook.
      *
      * @return array<string, int>
      */
@@ -91,14 +119,22 @@ class Reports
         $items = OrderItem::query()->whereHas('order', fn ($q) => $q->where('status', OrderStatus::Delivered)->whereBetween('delivered_at', [$from, $to]));
         $goods = (int) (clone $items)->toBase()->sum(OrderItem::query()->raw('qty * coalesce(unit_cost, 0)'));
         $expenses = $this->expenses($from, $to);
+        $other = (int) MoneyEntry::query()->where('kind', MoneyKind::OtherIncome)->whereDate('happened_on', '>=', $from->toDateString())->whereDate('happened_on', '<=', $to->toDateString())->sum('amount');
+        $lost = (int) StockMovement::query()->whereBetween('created_at', [$from, $to])->sum('loss');
+        // The courier is paid for parcels that came back, too.
+        $returned = (int) Order::query()->where('status', OrderStatus::Returned)
+            ->whereHas('events', fn ($q) => $q->where('status', OrderStatus::Returned)->whereBetween('created_at', [$from, $to]))->sum('courier_cost');
+        $courier = (int) $orders->courier + $returned;
 
         return [
             'orders' => (int) $orders->orders,
             'income' => (int) $orders->income,
             'goods' => $goods,
-            'courier' => (int) $orders->courier,
+            'other' => $other,
+            'courier' => $courier,
+            'lost' => $lost,
             'expenses' => $expenses,
-            'profit' => (int) $orders->income - $goods - (int) $orders->courier - $expenses,
+            'profit' => (int) $orders->income + $other - $goods - $courier - $lost - $expenses,
             // Profit looks too high while some sizes have no cost price.
             'missing_costs' => (clone $items)->whereNull('unit_cost')->count(),
         ];

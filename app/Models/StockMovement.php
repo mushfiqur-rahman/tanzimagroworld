@@ -16,6 +16,16 @@ class StockMovement extends Model
         return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 
+    public function purchase(): BelongsTo
+    {
+        return $this->belongsTo(Purchase::class);
+    }
+
+    public function order(): BelongsTo
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -22,6 +22,7 @@
     <form method="post" action="{{ $editing ? route('admin.expenses.update', $editing) : route('admin.expenses.store') }}" class="panel mb-6 grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-5">
         @csrf @if ($editing) @method('put') @endif
         <h2 class="font-semibold sm:col-span-2 xl:col-span-5">{{ $editing ? 'Change expense' : 'Add expense' }}</h2>
+        <p class="text-sm text-muted sm:col-span-2 xl:col-span-5">Not here, or they count twice: goods you buy to sell (Buying, Purchases) and a courier cost you saved on an order.</p>
         <x-input name="spent_on" type="date" label="Date" :value="$day->toDateString()" :max="now()->toDateString()" required />
         <x-select name="category" label="For" :options="$categories" :value="$editing?->category" empty="Choose" required />
         <x-input name="amount" type="number" min="1" label="Taka" :value="$editing?->amount" required />

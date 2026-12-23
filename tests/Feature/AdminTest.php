@@ -101,7 +101,7 @@ class AdminTest extends TestCase
         foreach ([
             '', '/orders', '/orders?q=017&status=new&payment=unpaid&from=2026-01-01&to=2030-01-01', '/orders/new', "/orders/{$order->number}",
             "/orders/invoices?orders[]={$order->number}", '/returns', '/blocked-phones', '/products', '/products/create', "/products/{$product->slug}/edit",
-            '/categories', '/categories/create', "/categories/{$product->category->slug}/edit", '/inventory', '/inventory?low=1', '/customers', "/customers/{$customer->id}",
+            '/categories', '/categories/create', "/categories/{$product->category->slug}/edit", '/inventory', '/inventory?show=low&q=a', '/inventory?show=out', '/inventory?show=uncounted', "/inventory/{$order->items->first()->variant_id}", '/purchases', '/purchases/create', '/suppliers', '/money', '/customers', "/customers/{$customer->id}",
             '/coupons', '/coupons/create', "/coupons/{$coupon->id}/edit", '/reviews', '/banners', '/banners/create', "/banners/{$banner->id}/edit",
             '/pages', '/pages/create', "/pages/{$page->slug}/edit", '/expenses', '/reports', '/settings', '/staff', '/activity',
         ] as $url) {
@@ -146,7 +146,9 @@ class AdminTest extends TestCase
 
     public function test_staff_can_enter_a_phone_order(): void
     {
+        ProductVariant::factory()->count(2)->create();
         $variant = ProductVariant::factory()->create(['price' => 500]);
+        $this->get('/admin/orders/new')->assertSee("<option value=\"{$variant->id}\" >{$variant->product->name}, {$variant->label}", false);
         $this->post('/admin/orders', $this->addressForm() + [
             'source' => 'facebook', 'payment_method' => 'cod', 'items' => [['variant_id' => $variant->id, 'qty' => 2]],
         ])->assertSessionHasNoErrors();

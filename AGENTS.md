@@ -14,6 +14,8 @@ Laravel 13, Blade, Tailwind CSS 4, small plain JavaScript modules, MariaDB/MySQL
 
 - Prices, delivery fees, discounts and stock are read from the database on the server. Never trust an amount from the browser.
 - Change stock only through `App\Services\Inventory`, so every change is recorded.
+- What was received, refunded or paid to the courier for an order changes only through `App\Actions\RecordOrderMoney`, so `App\Services\Cashbook` knows the day.
+- Cash and profit are different: `Cashbook` counts money when it moves, `Reports::profit()` counts goods when they are sold or lost.
 - Start user panel queries from `$request->user()`, or check a policy.
 - Every admin route sits in a `can:` group. `AdminAccessTest` fails if one does not.
 - No inline event handlers, `style=""` attributes or unescaped `{!! !!}` output. The content security policy blocks the first two and `SecurityTest` checks all three.

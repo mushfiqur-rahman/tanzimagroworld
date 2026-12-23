@@ -12,7 +12,7 @@
         @endforeach
     </dl>
     @can('finance.manage')
-        <p class="mt-4 rounded-lg border border-line bg-white px-4 py-3">Expenses today: <b>{{ taka($spent) }}</b> <a class="link ml-2 text-sm" href="{{ route('admin.expenses.index') }}">Add or change</a></p>
+        <p class="mt-4 rounded-lg border border-line bg-white px-4 py-3">Today: <b>{{ taka($money['in']) }}</b> came in, <b>{{ taka($money['out']) }}</b> went out.@if ($owed > 0) You owe suppliers <b>{{ taka($owed) }}</b>.@endif <a class="link ml-2 text-sm" href="{{ route('admin.money.index') }}">See all money</a> <a class="link ml-2 text-sm" href="{{ route('admin.expenses.index') }}">Add an expense</a></p>
     @endcan
     @if ($returns || $reviews)
         <p class="mt-4 flex flex-wrap gap-4 rounded-lg bg-honey-100 px-4 py-3 text-sm text-honey-800">
@@ -52,7 +52,7 @@
         @endcan
         <div class="space-y-6">
             <section class="panel"><h2 class="mb-3 font-semibold">Best sellers this month</h2>@forelse ($top as $p)<p class="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0"><span>{{ $p->name }} <span class="text-muted">× {{ $p->qty }}</span></span><b>{{ taka($p->sales) }}</b></p>@empty<p class="text-sm text-muted">No sales yet this month.</p>@endforelse</section>
-            <section class="panel"><h2 class="mb-3 font-semibold">Low stock</h2>@forelse ($low as $v)<p class="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0"><span>{{ $v->product->name }}, {{ $v->label }}</span><b class="text-danger">{{ $v->stock }}</b></p>@empty<p class="text-sm text-muted">Nothing is running low.</p>@endforelse</section>
+            <section class="panel"><h2 class="mb-3 font-semibold">Low stock</h2>@forelse ($low as $v)<p class="flex justify-between gap-3 border-b border-line py-2 text-sm last:border-0">@can('products.view')<a class="link" href="{{ route('admin.inventory.show', $v) }}">{{ $v->product->name }}, {{ $v->label }}</a> @else<span>{{ $v->product->name }}, {{ $v->label }}</span>@endcan<b class="text-danger">{{ $v->stock }}</b></p>@empty<p class="text-sm text-muted">Nothing is running low.</p>@endforelse</section>
         </div>
     </div>
 </x-layouts.admin>

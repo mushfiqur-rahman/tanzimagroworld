@@ -8,19 +8,21 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\ReturnRequest;
 use App\Models\Review;
+use App\Services\Cashbook;
 use App\Services\Reports;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Reports $reports): View
+    public function __invoke(Reports $reports, Cashbook $cashbook): View
     {
         $month = [now()->startOfMonth(), now()];
 
         return view('admin.dashboard', [
             'today' => $reports->sales(now()->startOfDay(), now()),
             'month' => $reports->sales(...$month),
-            'spent' => $reports->expenses(now(), now()),
+            'money' => $cashbook->summary(now(), now()),
+            'owed' => $cashbook->owedToSuppliers(),
             'cash' => $reports->cashToCollect(),
             'days' => $reports->salesPerDay(14),
             'counts' => $reports->statusCounts(),
