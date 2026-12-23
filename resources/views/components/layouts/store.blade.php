@@ -107,6 +107,8 @@
             <a href="{{ $settings->whatsappUrl() }}" target="_blank" rel="noopener" class="fixed right-4 bottom-4 z-20 grid size-14 place-items-center rounded-full bg-[#128c4a] text-3xl text-white shadow-lg" aria-label="{{ __('Message us on WhatsApp') }}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
         @endif
 
+        @unless (request()->routeIs('cart', 'checkout*'))@include('store.partials.cart-tab')@endunless
+
         <dialog id="cart-drawer" class="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-white backdrop:bg-black/50" aria-label="{{ __('Your cart') }}">
             <div class="flex h-full flex-col">
                 <div class="flex items-center justify-between border-b border-line p-4">

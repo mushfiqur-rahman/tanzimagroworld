@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Banner extends Model
 {
-    public const PLACEMENTS = ['hero' => 'Main slider', 'side' => 'Side banner'];
+    public const PLACEMENTS = ['hero' => 'Main slider', 'side' => 'Side banner', 'wide' => 'Wide banner between the products'];
 
     protected $fillable = ['title', 'subtitle', 'button_text', 'url', 'art', 'placement', 'sort', 'is_active'];
 
