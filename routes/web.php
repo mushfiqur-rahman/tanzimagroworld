@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\PhoneSignInController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CatalogController;
 use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\ContactController;
 use App\Http\Controllers\Store\CookieChoiceController;
 use App\Http\Controllers\Store\FaqController;
 use App\Http\Controllers\Store\HomeController;
@@ -27,6 +28,7 @@ Route::middleware('markdown')->group(function () {
     Route::get('/category/{category}', [CatalogController::class, 'category'])->name('category');
     Route::get('/products/{product}', ProductController::class)->name('products.show');
     Route::get('/faq', FaqController::class)->name('faq');
+    Route::get('/contact', ContactController::class)->name('contact');
     Route::get('/page/{page}', PageController::class)->name('page');
 });
 Route::get('/just-for-you', JustForYouController::class)->name('just-for-you');
@@ -67,4 +69,4 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots']);
-Route::get('/llms.txt', [SeoController::class, 'llms']);
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');

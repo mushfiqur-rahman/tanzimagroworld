@@ -409,5 +409,9 @@
     "Every product, category and help page is also sent as Markdown to a request with \"Accept: text/markdown\".": "\"Accept: text/markdown\" দিয়ে চাইলে প্রতিটি পণ্য, ক্যাটাগরি ও সাহায্য পাতা Markdown হিসেবেও পাঠানো হয়।",
     "Order here": "এখানে অর্ডার করুন",
     "No products found": "কোনো পণ্য পাওয়া যায়নি",
-    "In stock": "স্টকে আছে"
+    "In stock": "স্টকে আছে",
+    "Contact us": "যোগাযোগ করুন",
+    "Opening hours": "খোলার সময়",
+    "Phone number, WhatsApp, address and opening hours of Tanzim Agro World in Satkhira, Bangladesh.": "সাতক্ষীরার Tanzim Agro World-এর ফোন নম্বর, WhatsApp, ঠিকানা ও খোলার সময়।",
+    "Questions about a product or an order? Call or message us. If it is about an order, have the order number ready.": "পণ্য বা অর্ডার নিয়ে প্রশ্ন আছে? কল বা মেসেজ করুন। অর্ডার নিয়ে হলে অর্ডার নম্বরটি সঙ্গে রাখুন।"
 }

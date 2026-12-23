@@ -87,6 +87,7 @@
                     <ul class="space-y-2 text-sm">
                         <li><a class="hover:underline" href="{{ route('track') }}">{{ __('Track order') }}</a></li>
                         <li><a class="hover:underline" href="{{ route('faq') }}">{{ __('FAQ') }}</a></li>
+                        <li><a class="hover:underline" href="{{ route('contact') }}">{{ __('Contact us') }}</a></li>
                         @foreach ($footerPages as $p)<li><a class="hover:underline" href="{{ route('page', $p) }}">{{ $p->title }}</a></li>@endforeach
                         @if ($hasAds)<li><form method="post" action="{{ route('cookie-choice') }}">@csrf<button name="choice" value="ask" class="hover:underline">{{ __('Cookie choice') }}</button></form></li>@endif
                     </ul>
@@ -136,6 +137,7 @@
                     <li><a class="block py-3" href="{{ route('track') }}">{{ __('Track order') }}</a></li>
                     <li><a class="block py-3" href="{{ route('account.wishlist') }}">{{ __('Wishlist') }}</a></li>
                     <li><a class="block py-3" href="{{ route('faq') }}">{{ __('FAQ') }}</a></li>
+                    <li><a class="block py-3" href="{{ route('contact') }}">{{ __('Contact us') }}</a></li>
                     @foreach ($footerPages as $p)<li><a class="block py-3" href="{{ route('page', $p) }}">{{ $p->title }}</a></li>@endforeach
                     <li><a class="block py-3" href="tel:{{ $phone }}"><i class="fa-solid fa-phone text-green-800" aria-hidden="true"></i> {{ num($phone) }}</a></li>
                 </ul>

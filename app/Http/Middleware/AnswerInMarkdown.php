@@ -25,8 +25,23 @@ class AnswerInMarkdown
             ? $next($request)
             : response($markdown)->header('Content-Type', 'text/markdown; charset=utf-8');
 
+        if ($response->isOk()) {
+            $response->headers->set('Link', $this->links($request));
+        }
+
         // Tells caches that this address has two versions.
         return $response->setVary('Accept', false);
+    }
+
+    /** Where assistants find the rest, without reading the page first (RFC 8288). */
+    private function links(Request $request): string
+    {
+        return implode(', ', [
+            '<'.$request->url().'>; rel="alternate"; type="text/markdown"',
+            '<'.route('llms').'>; rel="describedby"; type="text/plain"',
+            '<'.route('mcp.card').'>; rel="service-desc"; type="application/json"',
+            '<'.route('sitemap').'>; rel="sitemap"; type="application/xml"',
+        ]);
     }
 
     private function isWanted(Request $request): bool
@@ -43,6 +58,7 @@ class AnswerInMarkdown
 
         return match (true) {
             $request->routeIs('home') => $this->pages->home(),
+            $request->routeIs('contact') => $this->pages->contact(),
             $request->routeIs('faq') => $this->pages->faq(),
             $request->routeIs('products.index') && $request->query() === [] => $this->pages->productList(__('All products'), Product::query()->forCards()->orderBy('sort')->get()),
             $shown instanceof Category && $shown->is_active => $this->pages->productList($shown->name, $shown->products()->forCards()->orderBy('sort')->get()),
