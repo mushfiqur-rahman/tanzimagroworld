@@ -9,6 +9,7 @@ Online shop with a customer panel and an admin, built with Laravel 13 and Tailwi
 - [Give the shop owner an admin login](#give-the-shop-owner-an-admin-login)
 - [Add or change product photos](#add-or-change-product-photos)
 - [Fill the home page](#fill-the-home-page)
+- [Purchases, money and stock](#purchases-money-and-stock)
 - [Start again with an empty shop](#start-again-with-an-empty-shop)
 
 ## Where the code is
@@ -80,6 +81,36 @@ An Owner can do everything, including removing other owners. For everybody else,
 - **Combo deals** appears when a product has **This is a combo** switched on.
 - **The wide banner** appears when a banner has the place **Wide banner between the products**. Set it in **Admin > Website > Banners**.
 - **Just for you** always shows every product. **Show first on the home page** in the product form puts a product at the front.
+
+## Purchases, money and stock
+
+**You bought goods from someone**
+
+1. Open **Admin > Buying > Purchases** and click **New purchase**.
+2. Choose the supplier, or type the name of a new one.
+3. Choose each product and size. Enter how many you bought and the price for all of them.
+4. Enter the transport cost and what you paid now. Save.
+
+The goods are now in stock and the cost price is worked out for you. What you did not pay yet shows as **Still to pay**. When you pay the rest, open the purchase and click **Save payment**.
+
+A purchase with a mistake is not changed. Cancel it and enter it again.
+
+**All money**
+
+**Admin > Money > Money in and out** shows every taka that came in or went out, per day.
+
+| What | Where it comes from |
+| --- | --- |
+| Customers paid, refunds, courier cost | The order page, under Payment and Courier |
+| Paid to suppliers | Purchases |
+| Expenses, like rent and salary | Expenses |
+| Other income, money the owner puts in or takes out | Typed in on the page itself |
+
+Start by adding the money you have now, as **Owner put money in**. **Profit report** shows what you earned: goods count there when they are sold, not when you buy them.
+
+**Stock**
+
+**Admin > Catalogue > Stock** shows what is left, what is low and how long it lasts. Orders and purchases change it by themselves. Click a product to see its history, to correct the number after counting, or to take out damaged goods.
 
 ## Start again with an empty shop
 

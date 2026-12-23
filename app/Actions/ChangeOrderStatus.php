@@ -31,8 +31,8 @@ class ChangeOrderStatus
             if ($to === OrderStatus::Cancelled) {
                 $this->inventory->restock($order, 'Order cancelled');
                 Coupon::query()->whereKey($order->coupon_id)->where('used_count', '>', 0)->decrement('used_count');
-            } elseif ($to === OrderStatus::Returned && $restock) {
-                $this->inventory->restock($order, 'Order returned');
+            } elseif ($to === OrderStatus::Returned) {
+                $restock ? $this->inventory->restock($order, 'Order returned') : $this->inventory->loseReturn($order);
             }
 
             $order->status = $to;

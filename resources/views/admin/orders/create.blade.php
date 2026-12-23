@@ -1,5 +1,5 @@
 @php
-    $sizes = $products->flatMap(fn ($p) => $p->activeVariants->mapWithKeys(fn ($v) => [$v->id => "{$p->name}, {$v->label} (".taka($v->price).($v->inStock() ? ')' : ', out of stock)')]));
+    $sizes = $products->map(fn ($p) => $p->activeVariants->mapWithKeys(fn ($v) => [$v->id => "{$p->name}, {$v->label} (".taka($v->price).($v->inStock() ? ')' : ', out of stock)')]))->collapseWithKeys();
     $rows = array_values((array) old('items', [[]]));
 @endphp
 <x-layouts.admin title="New order">

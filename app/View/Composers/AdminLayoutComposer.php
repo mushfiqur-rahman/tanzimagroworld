@@ -35,6 +35,10 @@ class AdminLayoutComposer
                 ['admin.categories.index', 'fa-layer-group', 'Categories', Permission::ManageProducts],
                 ['admin.inventory.index', 'fa-boxes-stacked', 'Stock', Permission::ViewProducts],
             ]],
+            ['Buying', 'fa-truck-ramp-box', [
+                ['admin.purchases.index', 'fa-cart-flatbed', 'Purchases', Permission::ManagePurchases],
+                ['admin.suppliers.index', 'fa-handshake', 'Suppliers', Permission::ManagePurchases],
+            ]],
             ['Website', 'fa-globe', [
                 ['admin.banners.index', 'fa-image', 'Banners', Permission::ManageContent],
                 ['admin.pages.index', 'fa-file-lines', 'Pages', Permission::ManageContent],
@@ -42,6 +46,7 @@ class AdminLayoutComposer
                 ['admin.coupons.index', 'fa-ticket', 'Coupons', Permission::ManageMarketing],
             ]],
             ['Money', 'fa-wallet', [
+                ['admin.money.index', 'fa-right-left', 'Money in and out', Permission::ManageFinance],
                 ['admin.reports', 'fa-chart-line', 'Profit report', Permission::ManageFinance],
                 ['admin.expenses.index', 'fa-money-bill', 'Expenses', Permission::ManageFinance],
             ]],

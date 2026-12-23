@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ConfirmOnlinePayment
 {
+    public function __construct(private readonly RecordOrderMoney $money) {}
+
     /** @return bool Whether this payment is paid. */
     public function handle(Payment $payment): bool
     {
@@ -48,7 +50,7 @@ class ConfirmOnlinePayment
             $note = ($payment->is_test ? 'TEST, no real money: ' : '')."Paid {$payment->amount} taka online with ".($result->method ?: $payment->gateway->label()).", transaction {$result->trxId}.";
             if ($order->payment_status === PaymentStatus::Unpaid) {
                 $method = PaymentMethod::from($payment->gateway->value);
-                $order->update([
+                $this->money->handle($order, [
                     'payment_method' => $method, 'payment_name' => $order->payment_method === $method ? $order->payment_name : null, 'payment_status' => PaymentStatus::Paid,
                     'paid_amount' => min($order->total, $order->paid_amount + $payment->amount), 'payment_ref' => mb_substr($result->trxId, 0, 60),
                 ]);

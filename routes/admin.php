@@ -15,17 +15,21 @@ use App\Http\Controllers\Admin\ExpenseTypeController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\ManualOrderController;
+use App\Http\Controllers\Admin\MoneyController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PaymentAccountController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductImageController;
+use App\Http\Controllers\Admin\PurchaseController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ReturnRequestController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\SupplierPaymentController;
 use Illuminate\Support\Facades\Route;
 
 // The admin: /admin, names start with "admin.". The "auth" and "staff" middleware
@@ -63,10 +67,19 @@ Route::middleware($can(Permission::ManageProducts))->group(function () {
     Route::post('/products/{product}/images/{image}/main', [ProductImageController::class, 'main'])->name('products.images.main');
     Route::resource('categories', CategoryController::class)->except('show');
     Route::put('/inventory/{variant}', [InventoryController::class, 'update'])->name('inventory.update');
+    Route::post('/inventory/{variant}/write-off', [InventoryController::class, 'writeOff'])->name('inventory.write-off');
 });
 Route::middleware($can(Permission::ViewProducts))->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory/{variant}', [InventoryController::class, 'show'])->name('inventory.show');
+});
+
+Route::middleware($can(Permission::ManagePurchases))->group(function () {
+    Route::resource('suppliers', SupplierController::class)->except(['create', 'edit']);
+    Route::resource('purchases', PurchaseController::class)->only(['index', 'create', 'store', 'show']);
+    Route::post('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
+    Route::resource('purchases.payments', SupplierPaymentController::class)->only(['store', 'destroy'])->scoped();
 });
 
 Route::middleware($can(Permission::ViewCustomers))->group(function () {
@@ -91,6 +104,10 @@ Route::middleware($can(Permission::ManageFinance))->group(function () {
     Route::resource('expenses', ExpenseController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('expense-types', ExpenseTypeController::class)->only(['store', 'update', 'destroy']);
     Route::get('/reports', ReportController::class)->name('reports');
+    Route::get('/money', [MoneyController::class, 'index'])->name('money.index');
+    Route::get('/money/export', [MoneyController::class, 'export'])->name('money.export');
+    Route::post('/money', [MoneyController::class, 'store'])->name('money.store');
+    Route::delete('/money/{entry}', [MoneyController::class, 'destroy'])->name('money.destroy');
 });
 
 Route::middleware($can(Permission::ManageSettings))->group(function () {

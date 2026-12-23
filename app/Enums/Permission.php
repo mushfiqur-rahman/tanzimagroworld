@@ -16,6 +16,7 @@ enum Permission: string
     case ManageCustomers = 'customers.manage';
     case ViewProducts = 'products.view';
     case ManageProducts = 'products.manage';
+    case ManagePurchases = 'purchases.manage';
     case ManageMarketing = 'marketing.manage';
     case ManageContent = 'content.manage';
     case ManageFinance = 'finance.manage';
@@ -33,9 +34,10 @@ enum Permission: string
             self::ManageCustomers => 'Block customers and write notes',
             self::ViewProducts => 'See products and stock',
             self::ManageProducts => 'Change products, prices, categories and stock',
+            self::ManagePurchases => 'Suppliers, purchases and payments to suppliers',
             self::ManageMarketing => 'Coupons and reviews',
             self::ManageContent => 'Banners, pages and questions',
-            self::ManageFinance => 'Expenses and the profit report',
+            self::ManageFinance => 'Money in and out, expenses and the profit report',
             self::ManageSettings => 'Shop settings, including payment numbers and order limits',
             self::ManageStaff => 'Staff and roles',
             self::ViewActivity => 'See the activity log',
@@ -48,7 +50,7 @@ enum Permission: string
         return match ($this) {
             self::ManageOrders => self::ViewOrders,
             self::ManageCustomers => self::ViewCustomers,
-            self::ManageProducts => self::ViewProducts,
+            self::ManageProducts, self::ManagePurchases => self::ViewProducts,
             default => null,
         };
     }

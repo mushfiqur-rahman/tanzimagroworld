@@ -37,6 +37,7 @@
                     <x-input name="payment_ref" label="Transaction ID" :value="$order->payment_ref" maxlength="60" />
                     <x-input name="paid_amount" type="number" min="0" max="{{ $order->total }}" label="Received (taka)" :value="$order->paid_amount" required />
                     <x-input name="refund_amount" type="number" min="0" label="Refunded (taka)" :value="$order->refund_amount" required />
+                    <x-input name="money_on" type="date" label="Date of this money" :value="now()->toDateString()" :max="now()->toDateString()" hint="For Money in and out" />
                     <div class="self-end"><button class="btn btn-outline">Save payment</button></div>
                 </form>
                 @if ($order->payments->isNotEmpty())

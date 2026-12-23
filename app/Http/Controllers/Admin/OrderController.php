@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\ChangeOrderStatus;
 use App\Actions\ConfirmOnlinePayment;
+use App\Actions\RecordOrderMoney;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -21,6 +22,7 @@ use App\Support\Digits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -73,7 +75,7 @@ class OrderController extends Controller
         return back()->with('success', "Order moved to \"{$to->label()}\".");
     }
 
-    public function payment(Request $request, Order $order): RedirectResponse
+    public function payment(Request $request, Order $order, RecordOrderMoney $money): RedirectResponse
     {
         $data = $request->validate([
             'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
@@ -81,11 +83,13 @@ class OrderController extends Controller
             'paid_amount' => ['required', 'integer', 'min:0', 'max:'.$order->total],
             'refund_amount' => ['required', 'integer', 'min:0', 'lte:paid_amount'],
             'payment_ref' => ['nullable', 'string', 'max:60'],
+            'money_on' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
         ]);
+        $changes = Arr::except($data, 'money_on');
         if ($order->payment_method->value !== $data['payment_method']) {
-            $order->payment_name = null;
+            $changes['payment_name'] = null;
         }
-        $order->update($data);
+        $money->handle($order, $changes, $data['money_on'] ?? null);
         ActivityLog::record('order.payment', $order->number, $data);
 
         return back()->with('success', 'Payment saved.');
@@ -105,7 +109,7 @@ class OrderController extends Controller
         return back()->with($paid ? 'success' : 'error', $paid ? 'The payment company confirms the payment.' : 'The payment company has no new payment for this order.');
     }
 
-    public function shipping(Request $request, Order $order): RedirectResponse
+    public function shipping(Request $request, Order $order, RecordOrderMoney $money): RedirectResponse
     {
         $data = $request->validate([
             'courier' => ['nullable', 'string', 'max:40'],
@@ -113,7 +117,7 @@ class OrderController extends Controller
             'courier_cost' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'admin_note' => ['nullable', 'string', 'max:1000'],
         ]);
-        $order->update($data);
+        $money->handle($order, $data);
         ActivityLog::record('order.shipping', $order->number, ['courier' => $data['courier'] ?? null, 'tracking_no' => $data['tracking_no'] ?? null]);
 
         return back()->with('success', 'Shipping saved.');

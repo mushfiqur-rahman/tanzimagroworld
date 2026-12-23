@@ -53,7 +53,7 @@ class AdminAccessTest extends TestCase
 
     public function test_each_role_only_opens_its_own_pages(): void
     {
-        $pages = ['/admin', '/admin/orders', '/admin/products', '/admin/coupons', '/admin/banners', '/admin/reports', '/admin/settings', '/admin/connections', '/admin/payment-accounts', '/admin/staff', '/admin/roles', '/admin/activity'];
+        $pages = ['/admin', '/admin/orders', '/admin/products', '/admin/coupons', '/admin/banners', '/admin/reports', '/admin/money', '/admin/purchases', '/admin/suppliers', '/admin/settings', '/admin/connections', '/admin/payment-accounts', '/admin/staff', '/admin/roles', '/admin/activity'];
         $allowed = [
             [Role::OWNER, $pages],
             ['manager', array_diff($pages, ['/admin/settings', '/admin/connections', '/admin/payment-accounts', '/admin/staff', '/admin/roles'])],
