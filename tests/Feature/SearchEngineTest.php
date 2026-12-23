@@ -27,12 +27,12 @@ class SearchEngineTest extends TestCase
         preg_match_all('/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s', $this->get($url)->assertOk()->getContent(), $found);
 
         return collect($found[1])->map(fn ($json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR))
-            ->flatMap(fn ($data) => $data['@graph'] ?? [$data])->keyBy('@type')->all();
+            ->flatMap(fn ($data) => $data['@graph'] ?? [$data])->keyBy(fn (array $thing) => implode(' ', (array) $thing['@type']))->all();
     }
 
     public function test_every_indexed_page_has_one_heading_and_its_own_title_and_description(): void
     {
-        $urls = ['/', '/products', '/track', '/faq',
+        $urls = ['/', '/products', '/track', '/faq', '/contact',
             ...Category::query()->pluck('slug')->map(fn ($s) => "/category/{$s}"),
             ...Product::query()->pluck('slug')->map(fn ($s) => "/products/{$s}"),
             ...Page::query()->pluck('slug')->map(fn ($s) => "/page/{$s}")];
@@ -83,7 +83,7 @@ class SearchEngineTest extends TestCase
     {
         app(ShopSettings::class)->save(['delivery' => ['dhaka_fee' => 75] + config('shop.defaults.delivery')]);
         $schema = $this->schema('/');
-        $this->assertArrayHasKey('OnlineStore', $schema);
+        $this->assertArrayHasKey('Organization OnlineStore', $schema);
         $this->assertArrayHasKey('WebSite', $schema);
         $answer = $schema['FAQPage']['mainEntity'][0]['acceptedAnswer']['text'];
         $this->assertStringContainsString(taka(75), $answer);
@@ -101,6 +101,7 @@ class SearchEngineTest extends TestCase
             $page->assertSee($item['name'])->assertSee($item['acceptedAnswer']['text']);
         }
         $this->get('/sitemap.xml')->assertSee(route('faq'));
+        $this->get('/sitemap.xml')->assertSee(route('contact'));
         $this->get('/')->assertSee(route('faq'));
     }
 

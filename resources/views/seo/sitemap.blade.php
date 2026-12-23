@@ -3,6 +3,7 @@
 <url><loc>{{ route('home') }}</loc></url>
 <url><loc>{{ route('products.index') }}</loc></url>
 <url><loc>{{ route('faq') }}</loc></url>
+<url><loc>{{ route('contact') }}</loc></url>
 @foreach ($categories as $c)<url><loc>{{ route('category', $c) }}</loc><lastmod>{{ $c->updated_at->toDateString() }}</lastmod></url>
 @endforeach
 @foreach ($products as $p)<url><loc>{{ route('products.show', $p) }}</loc><lastmod>{{ $p->activeVariants->max('updated_at')->max($p->updated_at)->toDateString() }}</lastmod>@foreach ($p->images as $i)<image:image><image:loc>{{ url($i->url()) }}</image:loc></image:image>@endforeach</url>

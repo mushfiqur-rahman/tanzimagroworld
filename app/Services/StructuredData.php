@@ -25,7 +25,8 @@ class StructuredData
 
         return $this->graph(
             array_filter([
-                '@type' => 'OnlineStore',
+                // An online store is a kind of organization, but simple readers only look for the word itself.
+                '@type' => ['Organization', 'OnlineStore'],
                 '@id' => $this->shopId(),
                 'name' => config('app.name'),
                 'url' => url('/'),

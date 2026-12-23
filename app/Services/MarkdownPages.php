@@ -32,6 +32,7 @@ class MarkdownPages
                 $this->link(__('All products'), route('products.index')),
                 $this->link(__('Questions and answers'), route('faq')),
                 $this->link(__('Track order'), route('track')),
+                $this->link(__('Contact us'), route('contact')),
             ])->concat($pages)),
             '## '.__('For AI assistants'),
             $this->bullets(collect([
@@ -39,10 +40,7 @@ class MarkdownPages
                 __('Every product, category and help page is also sent as Markdown to a request with "Accept: text/markdown".'),
             ])),
             '## '.__('Contact'),
-            $this->bullets(collect([
-                __('Phone').': '.$this->link('+88'.$this->settings->get('contact.phone'), 'tel:+88'.$this->settings->get('contact.phone')),
-                __('Address').': '.$this->settings->get('contact.address'),
-            ])),
+            $this->waysToContact(),
         ]);
     }
 
@@ -73,6 +71,11 @@ class MarkdownPages
         return $this->join(['# '.__('Questions and answers'), ...$this->questions($this->answers->byTopic()->flatten(1)->all()), $this->homeLink()]);
     }
 
+    public function contact(): string
+    {
+        return $this->join(['# '.__('Contact us'), $this->waysToContact(), $this->homeLink()]);
+    }
+
     public function page(Page $page): string
     {
         // Staff write pages in Markdown. HTML in them is not shown on the page either.
@@ -84,6 +87,19 @@ class MarkdownPages
     {
         return $this->bullets($products->map(fn (Product $p) => $this->link($p->name, route('products.show', $p)).': '
             .$p->activeVariants->map($this->price(...))->implode(', ').'. '.$p->summary));
+    }
+
+    private function waysToContact(): string
+    {
+        $contact = $this->settings->get('contact');
+
+        return $this->bullets(collect([
+            __('Phone').': '.$this->link('+88'.$contact['phone'], 'tel:+88'.$contact['phone']),
+            filled($contact['whatsapp']) ? 'WhatsApp: '.$this->settings->whatsappUrl() : null,
+            filled($contact['facebook']) ? 'Facebook: '.$contact['facebook'] : null,
+            __('Address').': '.$contact['address'],
+            filled($contact['hours']) ? __('Opening hours').': '.$contact['hours'] : null,
+        ])->filter());
     }
 
     private function price(ProductVariant $variant): string

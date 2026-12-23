@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\ShopSettings;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -101,7 +102,7 @@ class AgentTest extends TestCase
     public function test_pages_are_sent_as_markdown_on_request(): void
     {
         $product = Product::query()->with('activeVariants')->where('slug', 'sundarban-honey')->sole();
-        $urls = ['/', '/products', '/faq', '/products/sundarban-honey', '/category/'.Category::query()->value('slug'), '/page/'.Page::query()->value('slug')];
+        $urls = ['/', '/products', '/faq', '/contact', '/products/sundarban-honey', '/category/'.Category::query()->value('slug'), '/page/'.Page::query()->value('slug')];
         foreach ($urls as $url) {
             $answer = $this->get($url, ['Accept' => 'text/markdown, text/html;q=0.8'])->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=utf-8');
             $this->assertStringContainsString('Accept', implode(',', $answer->baseResponse->getVary()));
@@ -117,6 +118,25 @@ class AgentTest extends TestCase
         $this->get('/products?q=honey', ['Accept' => 'text/markdown'])->assertHeader('Content-Type', 'text/html; charset=utf-8');
     }
 
+    public function test_the_home_page_points_to_everything_an_assistant_needs(): void
+    {
+        foreach (['text/html', 'text/markdown'] as $type) {
+            $header = $this->get('/', ['Accept' => $type])->headers->get('Link');
+            preg_match_all('/<([^>]+)>; rel="([^"]+)"/', $header, $links);
+            $this->assertSame(['alternate', 'describedby', 'service-desc', 'sitemap'], $links[2]);
+            foreach ($links[1] as $url) {
+                $this->get($url)->assertOk();
+            }
+        }
+    }
+
+    public function test_the_contact_page_follows_the_settings(): void
+    {
+        app(ShopSettings::class)->save(['contact' => ['whatsapp' => '', 'facebook' => '', 'hours' => '8 am to 8 pm'] + config('shop.defaults.contact')]);
+        $this->get('/contact')->assertOk()->assertSee('01757876606')->assertSee('8 am to 8 pm')->assertDontSee('wa.me')->assertDontSee('facebook.com');
+        $this->get('/contact', ['Accept' => 'text/markdown'])->assertSee('8 am to 8 pm')->assertDontSee('WhatsApp');
+    }
+
     public function test_llms_txt_has_the_agreed_form(): void
     {
         $text = $this->get('/llms.txt')->assertOk()->getContent();
@@ -128,12 +148,12 @@ class AgentTest extends TestCase
 
     public function test_the_home_page_tells_who_we_are_and_what_things_cost(): void
     {
-        $page = $this->get('/')->assertSee('href="tel:', false)->assertSee(route('page', 'about'))->assertSee(route('page', 'terms'));
+        $page = $this->get('/')->assertSee('href="tel:', false)->assertSee(route('page', 'about'))->assertSee(route('page', 'terms'))->assertSee('href="'.route('contact').'"', false);
         preg_match_all('/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/s', $page->getContent(), $found);
-        $data = collect($found[1])->map(fn ($json) => json_decode($json, true))->flatMap(fn ($d) => $d['@graph'] ?? [$d])->keyBy('@type');
+        $data = collect($found[1])->map(fn ($json) => json_decode($json, true))->flatMap(fn ($d) => $d['@graph'] ?? [$d])->keyBy(fn (array $thing) => implode(' ', (array) $thing['@type']));
 
         foreach (['telephone', 'address', 'sameAs'] as $field) {
-            $this->assertNotEmpty($data['OnlineStore'][$field]);
+            $this->assertNotEmpty($data['Organization OnlineStore'][$field]);
         }
         $this->assertNotEmpty($data['ItemList']['itemListElement']);
         foreach ($data['ItemList']['itemListElement'] as $line) {
