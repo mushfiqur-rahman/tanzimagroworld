@@ -2,6 +2,7 @@
     <x-slot:head>
         <x-json-ld :data="$data->shop()" />
         <x-json-ld :data="$data->questions($answers)" />
+        @if ($forYou->isNotEmpty())<x-json-ld :data="$data->productList(__('Just for you'), $forYou->getCollection())" />@endif
     </x-slot:head>
     <section class="wrap grid grid-cols-1 gap-4 pt-4 lg:gap-6 lg:pt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         @if ($heroBanners->isNotEmpty())

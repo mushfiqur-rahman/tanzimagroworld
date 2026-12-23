@@ -84,21 +84,14 @@ class StructuredData
                 'description' => $description,
                 'size' => $v->label,
                 'image' => $images,
-                'offers' => [
-                    '@type' => 'Offer',
-                    'url' => route('products.show', [$product, 'size' => $v->id]),
-                    'price' => $v->price,
-                    'priceCurrency' => 'BDT',
-                    'itemCondition' => 'https://schema.org/NewCondition',
-                    'availability' => 'https://schema.org/'.($v->inStock() ? 'InStock' : 'OutOfStock'),
-                    'seller' => ['@type' => 'Organization', '@id' => $this->shopId(), 'name' => config('app.name')],
-                    'shippingDetails' => $this->shipping($v->price),
-                ],
+                'offers' => $this->offer($product, $v),
             ]))->all(),
         ]);
     }
 
     /**
+     * Cards with the size and price that each card shows.
+     *
      * @param  Collection<int, Product>  $products
      * @return array<string, mixed>
      */
@@ -107,7 +100,15 @@ class StructuredData
         return [
             '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $name,
             'itemListElement' => $products->values()->map(fn (Product $p, int $i) => [
-                '@type' => 'ListItem', 'position' => $i + 1, 'name' => $p->name, 'url' => route('products.show', $p),
+                '@type' => 'ListItem', 'position' => $i + 1, 'item' => array_filter([
+                    '@type' => 'Product',
+                    'name' => $p->name,
+                    'url' => route('products.show', $p),
+                    'description' => $p->summary ?: $p->short,
+                    'image' => $p->images->map(fn ($image) => url($image->url()))->all(),
+                    'size' => $p->mainVariant()->label,
+                    'offers' => $this->offer($p, $p->mainVariant()),
+                ]),
             ])->all(),
         ];
     }
@@ -121,6 +122,21 @@ class StructuredData
         return [
             '@context' => 'https://schema.org', '@type' => 'FAQPage',
             'mainEntity' => array_map(fn ($i) => ['@type' => 'Question', 'name' => $i['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $i['a']]], $items),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function offer(Product $product, ProductVariant $size): array
+    {
+        return [
+            '@type' => 'Offer',
+            'url' => route('products.show', [$product, 'size' => $size->id]),
+            'price' => $size->price,
+            'priceCurrency' => 'BDT',
+            'itemCondition' => 'https://schema.org/NewCondition',
+            'availability' => 'https://schema.org/'.($size->inStock() ? 'InStock' : 'OutOfStock'),
+            'seller' => ['@type' => 'Organization', '@id' => $this->shopId(), 'name' => config('app.name')],
+            'shippingDetails' => $this->shipping($size->price),
         ];
     }
 

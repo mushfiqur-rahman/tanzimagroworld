@@ -1,6 +1,7 @@
 import { setUpAreas } from './lib/areas';
 import { setUpConfirms, setUpDialogs } from './lib/dialogs';
 import { setUpPasswordButtons } from './lib/passwords';
+import { setUpAgentTools } from './store/agent-tools';
 import { setUpCart } from './store/cart';
 import { setUpCheckout } from './store/checkout';
 import { setUpFilters } from './store/filters';
@@ -20,6 +21,7 @@ setUpSliders();
 setUpFilters();
 setUpLoadMore();
 setUpPixel();
+setUpAgentTools();
 
 // The order is placed and the customer chose to pay online, so go on to the payment page.
 const payNow = document.querySelector('[data-pay-now]');

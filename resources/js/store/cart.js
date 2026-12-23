@@ -9,6 +9,23 @@ function show(state) {
     document.querySelectorAll('[data-cart-lines]').forEach((el) => (el.innerHTML = state.html));
 }
 
+/** Shows the new cart, what happened, and the drawer after something was added. */
+function report({ ok, body }, added) {
+    if (body.html !== undefined) show(body);
+    toast(body.message);
+    trackAd(body.ad);
+    const drawer = document.getElementById('cart-drawer');
+    if (ok && added && drawer && !drawer.open) drawer.showModal();
+}
+
+/** For a script. The answer says if it worked and what is in the cart now. */
+export async function addToCart(data) {
+    const result = await send(document.body.dataset.cartAdd, { method: 'POST', data });
+    report(result, true);
+
+    return result;
+}
+
 /** Adding, changing and removing without a page load. The same forms work without scripts too. */
 export function setUpCart() {
     document.addEventListener('submit', async (event) => {
@@ -20,13 +37,10 @@ export function setUpCart() {
         const method = fields.get('_method') ?? 'POST';
         const data = Object.fromEntries([...fields].filter(([key]) => !key.startsWith('_')));
         if (event.submitter) event.submitter.disabled = true;
-        const { ok, body } = await send(form.action, { method, data });
+        const result = await send(form.action, { method, data });
         if (event.submitter) event.submitter.disabled = false;
 
-        if (body.html !== undefined) show(body);
-        toast(body.message);
-        trackAd(body.ad);
-        if (ok && method === 'POST') document.getElementById('cart-drawer')?.showModal();
+        report(result, method === 'POST');
     });
 
     // After the Back button the browser shows an old copy of the page with an old cart.

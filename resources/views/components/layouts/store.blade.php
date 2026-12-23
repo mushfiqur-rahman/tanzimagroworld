@@ -20,7 +20,7 @@
         <link rel="canonical" href="{{ $address }}">
         {{ $head ?? '' }}
     </x-slot:head>
-    <body class="flex min-h-screen flex-col" data-cart-url="{{ route('cart.drawer') }}">
+    <body class="flex min-h-screen flex-col" data-cart-url="{{ route('cart.drawer') }}" data-cart-add="{{ route('cart.store') }}" data-agent-url="{{ route('mcp') }}" data-agent-tools="{{ json_encode(App\Mcp\ShopServer::toolList(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
         <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{{ __('Skip to content') }}</a>
 
         @if ($settings->get('announcement.active'))
