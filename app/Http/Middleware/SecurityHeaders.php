@@ -15,6 +15,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    // Browsers lay out an XML file, such as the sitemap, with styles of their own. Nothing else may load in it.
+    private const XML_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
     public function handle(Request $request, Closure $next): Response
     {
         $nonce = Vite::useCspNonce();
@@ -29,7 +32,9 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
         if (! app()->hasDebugModeEnabled() || ! $response->isServerError()) {
-            $response->headers->set('Content-Security-Policy', $this->policy($nonce, $request->attributes->getBoolean(AdTracking::ON_PAGE)));
+            $response->headers->set('Content-Security-Policy', str_starts_with((string) $response->headers->get('Content-Type'), 'application/xml')
+                ? self::XML_POLICY
+                : $this->policy($nonce, $request->attributes->getBoolean(AdTracking::ON_PAGE)));
         }
 
         return $response;
